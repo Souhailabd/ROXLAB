@@ -5,13 +5,11 @@
 <title>ROXLAB — Prépa Hyrox</title>
 <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#09090B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -22,7 +20,7 @@
 --border: rgba(255, 255, 255, 0.08);
 --accent: #FACC15;
 }
-* {box-sizing: border-box; -webkit-tap-highlight-color: transparent;}
+, ::before, ::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body {
 margin: 0;
 font-family: 'Inter', sans-serif;
@@ -71,22 +69,22 @@ box-shadow: 0 0 10px rgba(250, 204, 21, 0.55);
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 body.auth-locked .roxlab-shell { display: none !important; }
 #roxlabAuthGate {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background:
-    radial-gradient(circle at 50% 10%, rgba(250, 204, 21, 0.16), transparent 45%),
-    #09090B;
+position: fixed;
+inset: 0;
+z-index: 9999;
+display: none;
+align-items: center;
+justify-content: center;
+padding: 20px;
+background:
+radial-gradient(circle at 50% 10%, rgba(250, 204, 21, 0.16), transparent 45%),
+#09090B;
 }
 body.auth-locked #roxlabAuthGate { display: flex; }
 </style>
 </head>
-<body class="pb-24">
-<div class="max-w-md mx-auto min-h-screen flex flex-col">
+<body class="pb-24 auth-locked">
+<div class="roxlab-shell max-w-md mx-auto min-h-screen flex flex-col">
 <!-- HEADER -->
 <header class="sticky top-0 z-30 glass border-x-0 border-t-0 px-4 py-3 flex items-center justify-between gap-2">
 <div>
@@ -106,7 +104,7 @@ S
 </div>
 </button>
 <button type="button" onclick="roxlabOpenAuth()" class="px-3 py-1.5 rounded-lg border border-slate-600 bg-slate-800 text-white text-xs font-bold shrink-0">
-  Compte
+Compte
 </button>
 </header>
 <!-- CONTENT -->
@@ -363,48 +361,45 @@ PUBLIER DANS LE FIL
 </button>
 </form>
 </div>
+</div>
+<!-- ÉCRAN D'ACCUEIL CONNEXION / INSCRIPTION -->
 <div id="roxlabAuthGate">
-  <div class="glass w-full max-w-sm rounded-3xl p-6 border border-yellow-400/25 space-y-5 shadow-2xl">
-    <div class="text-center space-y-1">
-      <div class="font-display font-black text-4xl tracking-wider">
-        <span class="text-yellow-400">ROX</span><span>LAB</span>
-      </div>
-      <p class="text-xs text-zinc-400">Connecte-toi ou crée ton compte pour synchroniser PC ↔ iPhone</p>
-    </div>
-
-    <div class="grid grid-cols-2 gap-1.5 bg-zinc-900/90 p-1 rounded-xl border border-zinc-800 text-xs font-bold">
-      <button id="tabLogin" type="button" onclick="setAuthMode('login')" class="py-2 rounded-lg bg-yellow-400 text-zinc-950">
-        Connexion
-      </button>
-      <button id="tabSignup" type="button" onclick="setAuthMode('signup')" class="py-2 rounded-lg text-zinc-400">
-        Inscription
-      </button>
-    </div>
-
-    <form id="authGateForm" class="space-y-3 text-sm">
-      <input id="gateEmail" type="email" required autocomplete="email" placeholder="Email"
-        class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-700 text-white placeholder:text-zinc-500 outline-none focus:border-yellow-400" />
-      <input id="gatePassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Mot de passe (6+ car.)"
-        class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-700 text-white placeholder:text-zinc-500 outline-none focus:border-yellow-400" />
-      <button id="gateSubmitBtn" type="submit"
-        class="w-full py-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-display font-extrabold text-lg tracking-wide transition">
-        SE CONNECTER
-      </button>
-    </form>
-
-    <p id="gateStatus" class="text-xs text-center text-zinc-400 min-h-[18px]"></p>
-
-    <div id="gateConnectedActions" class="hidden space-y-2 pt-1 border-t border-white/10">
-      <button type="button" onclick="document.body.classList.remove('auth-locked'); document.getElementById('roxlabAuthGate').style.display='none';"
-        class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold">
-        Continuer vers ROXLAB
-      </button>
-      <button id="gateSignOutBtn" type="button"
-        class="w-full py-2 rounded-xl border border-red-500/40 text-red-300 text-xs font-semibold">
-        Se déconnecter
-      </button>
-    </div>
-  </div>
+<div class="glass w-full max-w-sm rounded-3xl p-6 border border-yellow-400/25 space-y-5 shadow-2xl">
+<div class="text-center space-y-1">
+<div class="font-display font-black text-4xl tracking-wider">
+<span class="text-yellow-400">ROX</span><span>LAB</span>
+</div>
+<p class="text-xs text-zinc-400">Connecte-toi ou crée ton compte pour synchroniser PC ↔ iPhone</p>
+</div>
+<div class="grid grid-cols-2 gap-1.5 bg-zinc-900/90 p-1 rounded-xl border border-zinc-800 text-xs font-bold">
+<button id="tabLogin" type="button" onclick="setAuthMode('login')" class="py-2 rounded-lg bg-yellow-400 text-zinc-950">
+Connexion
+</button>
+<button id="tabSignup" type="button" onclick="setAuthMode('signup')" class="py-2 rounded-lg text-zinc-400">
+Inscription
+</button>
+</div>
+<form id="authGateForm" class="space-y-3 text-sm">
+<input id="gateEmail" type="email" required autocomplete="email" placeholder="Email"
+class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-700 text-white placeholder:text-zinc-500 outline-none focus:border-yellow-400" />
+<input id="gatePassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Mot de passe (6+ car.)"
+class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-700 text-white placeholder:text-zinc-500 outline-none focus:border-yellow-400" />
+<button id="gateSubmitBtn" type="submit"
+class="w-full py-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-display font-extrabold text-lg tracking-wide transition">
+SE CONNECTER
+</button>
+</form>
+<p id="gateStatus" class="text-xs text-center text-zinc-400 min-h-[18px]"></p>
+<div id="gateConnectedActions" class="hidden space-y-2 pt-1 border-t border-white/10">
+<button type="button" onclick="document.body.classList.remove('auth-locked'); document.getElementById('roxlabAuthGate').style.display='none';"
+class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold">
+Continuer vers ROXLAB
+</button>
+<button id="gateSignOutBtn" type="button"
+class="w-full py-2 rounded-xl border border-red-500/40 text-red-300 text-xs font-semibold">
+Se déconnecter
+</button>
+</div>
 </div>
 </div>
 <script>
@@ -503,45 +498,7 @@ try {
 localStorage.setItem(key, JSON.stringify(value));
 } catch (e) {
 console.warn('Erreur écriture localStorage', key, e);
-if (key === STORAGE_KEYS.FEED && Array.isArray(value)) {
-try {
-const pruned = value.slice(0, 20).map((it, idx) => {
-if (idx > 2 && it.photo) return { ...it, photo: null };
-return it;
-});
-localStorage.setItem(key, JSON.stringify(pruned));
-} catch (e2) {
-console.warn('Erreur repli localStorage feed', e2);
 }
-}
-}
-}
-function compressImage(dataUrl, maxDim, quality, callback) {
-const img = new Image();
-img.onload = () => {
-try {
-let w = img.width, h = img.height;
-if (w > maxDim || h > maxDim) {
-if (w > h) {
-h = Math.round((h * maxDim) / w);
-w = maxDim;
-} else {
-w = Math.round((w * maxDim) / h);
-h = maxDim;
-}
-}
-const canvas = document.createElement('canvas');
-canvas.width = w;
-canvas.height = h;
-const ctx = canvas.getContext('2d');
-ctx.drawImage(img, 0, 0, w, h);
-callback(canvas.toDataURL('image/jpeg', quality));
-} catch (err) {
-callback(dataUrl);
-}
-};
-img.onerror = () => callback(dataUrl);
-img.src = dataUrl;
 }
 function saveStationsStorage() {
 const map = {};
@@ -560,17 +517,13 @@ st.val = Math.max(st.min, Math.min(st.max, saved[st.key]));
 }
 function saveTargetStorage() {
 const sel = document.getElementById('targetSelect');
-if (sel) {
-safeStorageSet(STORAGE_KEYS.TARGET, sel.value);
-}
+if (sel) safeStorageSet(STORAGE_KEYS.TARGET, sel.value);
 }
 function loadTargetStorage() {
 const saved = safeStorageGet(STORAGE_KEYS.TARGET);
 if (saved) {
 const sel = document.getElementById('targetSelect');
-if (sel && [...sel.options].some(o => o.value === String(saved))) {
-sel.value = String(saved);
-}
+if (sel && [...sel.options].some(o => o.value === String(saved))) sel.value = String(saved);
 }
 }
 function saveChallengesStorage() {
@@ -582,9 +535,7 @@ function loadChallengesStorage() {
 const saved = safeStorageGet(STORAGE_KEYS.CHALLENGES);
 if (saved && typeof saved === 'object') {
 challenges.forEach(c => {
-if (typeof saved[c.id] === 'boolean') {
-c.done = saved[c.id];
-}
+if (typeof saved[c.id] === 'boolean') c.done = saved[c.id];
 });
 }
 }
@@ -597,9 +548,7 @@ function loadEquipStorage() {
 const saved = safeStorageGet(STORAGE_KEYS.EQUIP);
 if (saved && typeof saved === 'object') {
 equipItems.forEach(eq => {
-if (typeof saved[eq.id] === 'boolean') {
-eq.checked = saved[eq.id];
-}
+if (typeof saved[eq.id] === 'boolean') eq.checked = saved[eq.id];
 });
 }
 }
@@ -649,9 +598,7 @@ safeStorageSet(STORAGE_KEYS.FEED, feedItems);
 }
 function loadFeedStorage() {
 const saved = safeStorageGet(STORAGE_KEYS.FEED);
-if (Array.isArray(saved) && saved.length > 0) {
-feedItems = saved;
-}
+if (Array.isArray(saved) && saved.length > 0) feedItems = saved;
 }
 // ---------- HELPERS ----------
 function fmtTime(totalSec) {
@@ -664,9 +611,7 @@ return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
 }
 function getRankInfo(totalSec) {
 for (let i = 0; i < ranks.length; i++) {
-if (totalSec <= ranks[i].maxSec) {
-return { current: ranks[i], next: i > 0 ? ranks[i - 1] : null };
-}
+if (totalSec <= ranks[i].maxSec) return { current: ranks[i], next: i > 0 ? ranks[i - 1] : null };
 }
 return { current: ranks[ranks.length - 1], next: ranks[ranks.length - 2] };
 }
@@ -700,9 +645,11 @@ oninput="updateStation(${idx}, this.value)" />
 function updateStation(idx, value) {
 stations[idx].val = parseFloat(value);
 document.getElementById('val-' + stations[idx].key).textContent = `${stations[idx].val.toFixed(1)} ${stations[idx].unit}`;
+saveStationsStorage();
 recalc();
 }
 function recalc() {
+saveTargetStorage();
 const targetSec = parseInt(document.getElementById('targetSelect').value, 10);
 let totalSec = 0;
 const gaps = stations.map(st => {
@@ -718,8 +665,7 @@ const deltaEl = document.getElementById('estDelta');
 deltaEl.textContent = `Cible : ${fmtTime(targetSec)} (${sign}${fmtTime(Math.abs(diff))})`;
 deltaEl.className = `text-xs font-medium mt-2 ${diff <= 0 ? 'text-emerald-400' : 'text-yellow-400'}`;
 const pct = Math.max(15, Math.min(100, Math.round((targetSec / totalSec) * 100)));
-const offset = 264 - (264 * pct) / 100;
-document.getElementById('goalRing').style.strokeDashoffset = offset;
+document.getElementById('goalRing').style.strokeDashoffset = 264 - (264 * pct) / 100;
 document.getElementById('ringPct').textContent = `${pct}%`;
 const worst = gaps[0];
 const badge = document.getElementById('weakPointBadge');
@@ -730,7 +676,6 @@ badge.className = 'font-semibold text-red-400 bg-red-500/10 border border-red-50
 badge.textContent = 'En avance partout !';
 badge.className = 'font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full';
 }
-// Rank sync
 const { current, next } = getRankInfo(totalSec);
 document.getElementById('ringRank').textContent = current.name;
 document.getElementById('headerRank').textContent = current.name;
@@ -747,7 +692,6 @@ const xp = getTotalXP();
 document.getElementById('headerXP').textContent = `${xp} XP`;
 document.getElementById('xpCurrentLabel').textContent = `${xp} XP`;
 document.getElementById('rankProgressBar').style.width = `${Math.min(100, Math.round((xp / 1250) * 100))}%`;
-// Dynamic advice
 const adviceEl = document.getElementById('adviceList');
 adviceEl.innerHTML = gaps.slice(0, 3).map((g, i) => `
 <div class="bg-zinc-900/80 border border-zinc-800 rounded-xl p-3 space-y-1">
@@ -825,7 +769,11 @@ document.getElementById('equipGrid').innerHTML = equipItems.map((eq, i) => `
 `).join('');
 renderWorkoutPlan();
 }
-function toggleEquip(i) { equipItems[i].checked = !equipItems[i].checked; renderWorkoutPlan(); }
+function toggleEquip(i) {
+equipItems[i].checked = !equipItems[i].checked;
+saveEquipStorage();
+renderWorkoutPlan();
+}
 function renderWorkoutPlan() {
 const has = id => equipItems.find(e => e.id === id)?.checked;
 const blocks = [
@@ -865,6 +813,7 @@ document.getElementById('challengesList').innerHTML = challenges.map((c, i) => `
 }
 function toggleChallenge(i) {
 challenges[i].done = !challenges[i].done;
+saveChallengesStorage();
 renderChallenges();
 recalc();
 }
@@ -872,7 +821,7 @@ recalc();
 function renderRooms() {
 document.getElementById('roomTabs').innerHTML = rooms.map(r => `
 <button onclick="setRoom('${r}')" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full border transition ${activeRoom === r ? 'bg-yellow-400/20 border-yellow-400 text-yellow-400' : 'bg-zinc-900 border-zinc-800 text-zinc-400'}">
-# ${r}
+${r}
 </button>
 `).join('');
 }
@@ -943,6 +892,7 @@ const it = feedItems.find(x => x.id === id);
 if (!it) return;
 if (it.myReact[em]) { it.myReact[em] = false; it.reactions[em]--; }
 else { it.myReact[em] = true; it.reactions[em] = (it.reactions[em] || 0) + 1; }
+saveFeedStorage();
 renderFeed();
 }
 function sendChatMessage(e) {
@@ -954,6 +904,7 @@ const name = document.getElementById('profileName').value || 'Athlète';
 const rank = document.getElementById('headerRank').textContent;
 feedItems.unshift({ id: Date.now(), room: activeRoom, type: 'msg', user: name, rank, isMe: true, time: 'À l’instant', text, reactions: { '🔥': 0, '💪': 0, '👏': 0 }, myReact: {} });
 input.value = '';
+saveFeedStorage();
 renderFeed();
 }
 // ---------- WORKOUT MODAL ----------
@@ -985,6 +936,7 @@ rpe: document.getElementById('wRpe').value,
 caption: document.getElementById('wCaption').value,
 photo: photoUrl, reactions: { '🔥': 0, '💪': 0, '👏': 0 }, myReact: {}
 });
+saveFeedStorage();
 closeWorkoutModal();
 switchTab('chat');
 setRoom('Séances');
@@ -1006,6 +958,7 @@ reader.onload = ev => {
 userAvatarData = ev.target.result;
 document.getElementById('headerAvatarWrap').innerHTML = `<img src="${userAvatarData}" class="w-full h-full object-cover" />`;
 document.getElementById('profileAvatarWrap').innerHTML = `<img src="${userAvatarData}" class="w-full h-full object-cover" />`;
+saveProfileStorage();
 renderFeed();
 };
 reader.readAsDataURL(file);
@@ -1021,8 +974,15 @@ if (dateVal) {
 const days = Math.ceil((new Date(dateVal) - new Date()) / 86400000);
 document.getElementById('headerCountdown').textContent = days > 0 ? `Course dans J-${days}` : 'Jour de course !';
 }
+saveProfileStorage();
 }
 // ---------- INIT ----------
+loadStationsStorage();
+loadTargetStorage();
+loadChallengesStorage();
+loadEquipStorage();
+loadProfileStorage();
+loadFeedStorage();
 renderSliders();
 recalc();
 renderEquip();
@@ -1032,221 +992,145 @@ renderRooms();
 renderFeed();
 saveProfileMeta();
 </script>
-
 <script>
 (function initRoxlabSupabase() {
-  const statusEl = document.getElementById("gateStatus");
-  const SUPABASE_URL = "https://yxokhfpckgajnyhoqdff.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_Jxo62cyMqXv8zFO0OdV2xg_EZbMJ5Ka";
-
-  if (!window.supabase || typeof window.supabase.createClient !== "function") {
-    console.error("SDK Supabase indisponible (CDN bloqué ou hors ligne).");
-    if (statusEl) {
-      statusEl.textContent = "Erreur : SDK Supabase indisponible. Vérifie la connexion ou le CDN.";
-    }
-    return;
-  }
-
-  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-  async function roxlabSignUp(email, password) {
-    const { data, error } = await sb.auth.signUp({ email, password });
-    if (error) throw error;
-    return data;
-  }
-
-  async function roxlabSignIn(email, password) {
-    const { data, error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) throw error;
-    return data;
-  }
-
-  async function roxlabSignOut() {
-    await sb.auth.signOut();
-  }
-
-  async function roxlabPushCloud(payload) {
-    const { data: { user } } = await sb.auth.getUser();
-    if (!user) return;
-
-    const { error } = await sb
-      .from("roxlab_data")
-      .upsert({
-        user_id: user.id,
-        payload,
-        updated_at: new Date().toISOString()
-      });
-
-    if (error) console.error("Sync push error:", error);
-  }
-
-  async function roxlabPullCloud() {
-    const { data: { user } } = await sb.auth.getUser();
-    if (!user) return null;
-
-    const { data, error } = await sb
-      .from("roxlab_data")
-      .select("payload")
-      .eq("user_id", user.id)
-      .maybeSingle();
-
-    if (error) {
-      console.error("Sync pull error:", error);
-      return null;
-    }
-
-    return data?.payload ?? null;
-  }
-
-  function roxlabCollectLocalData() {
-    const out = {};
-
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-
-      if (key && key.toLowerCase().includes("roxlab")) {
-        out[key] = localStorage.getItem(key);
-      }
-    }
-
-    return out;
-  }
-
-  function roxlabApplyCloudData(payload) {
-    if (!payload || typeof payload !== "object") return;
-
-    Object.entries(payload).forEach(([key, value]) => {
-      if (typeof value === "string") {
-        localStorage.setItem(key, value);
-      }
-    });
-  }
-
-  let authMode = "login";
-
-  window.setAuthMode = (mode) => {
-    authMode = mode;
-
-    const isLogin = mode === "login";
-    const tabLogin = document.getElementById("tabLogin");
-    const tabSignup = document.getElementById("tabSignup");
-    const submitBtn = document.getElementById("gateSubmitBtn");
-
-    if (tabLogin && tabSignup) {
-      tabLogin.className = isLogin
-        ? "py-2 rounded-lg bg-yellow-400 text-zinc-950"
-        : "py-2 rounded-lg text-zinc-400";
-
-      tabSignup.className = !isLogin
-        ? "py-2 rounded-lg bg-yellow-400 text-zinc-950"
-        : "py-2 rounded-lg text-zinc-400";
-    }
-
-    if (submitBtn) {
-      submitBtn.textContent = isLogin ? "SE CONNECTER" : "CRÉER UN COMPTE";
-    }
-  };
-
-  function setGateLocked(locked, email = "") {
-    const gate = document.getElementById("roxlabAuthGate");
-    const actions = document.getElementById("gateConnectedActions");
-    const status = document.getElementById("gateStatus");
-
-    document.body.classList.toggle("auth-locked", locked);
-
-    if (gate) {
-      gate.style.display = locked ? "flex" : "none";
-    }
-
-    if (actions) {
-      actions.classList.toggle("hidden", locked);
-    }
-
-    if (status && email) {
-      status.textContent = "Connecté : " + email;
-    }
-  }
-
-  window.roxlabOpenAuth = () => {
-    setGateLocked(true);
-  };
-
-  document.body.classList.add("auth-locked");
-
-  sb.auth.getSession()
-    .then(({ data: { session } }) => {
-      setGateLocked(true);
-    })
-    .catch((error) => {
-      if (statusEl) statusEl.textContent = error.message;
-    });
-
-  const gateForm = document.getElementById("authGateForm");
-
-  if (gateForm) {
-    gateForm.onsubmit = async (event) => {
-      event.preventDefault();
-
-      const email = document.getElementById("gateEmail").value.trim();
-      const password = document.getElementById("gatePassword").value;
-      const status = document.getElementById("gateStatus");
-
-      try {
-        if (authMode === "signup") {
-          await roxlabSignUp(email, password);
-
-          if (status) {
-            status.textContent =
-              "Compte créé. Vérifie ta boîte mail si la confirmation est active.";
-          }
-
-          return;
-        }
-
-        await roxlabSignIn(email, password);
-
-        const cloud = await roxlabPullCloud();
-
-        if (cloud) {
-          roxlabApplyCloudData(cloud);
-          location.reload();
-          return;
-        }
-
-        await roxlabPushCloud(roxlabCollectLocalData());
-        setGateLocked(false, email);
-      } catch (error) {
-        if (status) status.textContent = error.message;
-      }
-    };
-  }
-
-  const gateSignOut = document.getElementById("gateSignOutBtn");
-
-  if (gateSignOut) {
-    gateSignOut.onclick = async () => {
-      await roxlabSignOut();
-      setGateLocked(true);
-
-      const status = document.getElementById("gateStatus");
-
-      if (status) status.textContent = "Déconnecté.";
-    };
-  }
-
-  sb.auth.onAuthStateChange((_event, session) => {
-  setGateLocked(true);
-  });
+const statusEl = document.getElementById("gateStatus");
+const SUPABASE_URL = "https://yxokhfpckgajnyhoqdff.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Jxo62cyMqXv8zFO0OdV2xg_EZbMJ5Ka";
+function setGateLocked(locked, email = "") {
+const gate = document.getElementById("roxlabAuthGate");
+const actions = document.getElementById("gateConnectedActions");
+document.body.classList.toggle("auth-locked", locked);
+if (gate) gate.style.display = locked ? "flex" : "none";
+if (actions) actions.classList.toggle("hidden", locked);
+if (statusEl && email) statusEl.textContent = "Connecté : " + email;
+}
+window.roxlabOpenAuth = () => setGateLocked(true);
+let authMode = "login";
+window.setAuthMode = (mode) => {
+authMode = mode;
+const isLogin = mode === "login";
+const tabLogin = document.getElementById("tabLogin");
+const tabSignup = document.getElementById("tabSignup");
+const submitBtn = document.getElementById("gateSubmitBtn");
+if (tabLogin && tabSignup) {
+tabLogin.className = isLogin ? "py-2 rounded-lg bg-yellow-400 text-zinc-950" : "py-2 rounded-lg text-zinc-400";
+tabSignup.className = !isLogin ? "py-2 rounded-lg bg-yellow-400 text-zinc-950" : "py-2 rounded-lg text-zinc-400";
+}
+if (submitBtn) submitBtn.textContent = isLogin ? "SE CONNECTER" : "CRÉER UN COMPTE";
+};
+if (!window.supabase || typeof window.supabase.createClient !== "function") {
+console.error("SDK Supabase indisponible (CDN bloqué ou hors ligne).");
+if (statusEl) statusEl.textContent = "Erreur : SDK Supabase indisponible. Vérifie la connexion ou le CDN.";
+return;
+}
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+async function roxlabSignUp(email, password) {
+const { data, error } = await sb.auth.signUp({ email, password });
+if (error) throw error;
+return data;
+}
+async function roxlabSignIn(email, password) {
+const { data, error } = await sb.auth.signInWithPassword({ email, password });
+if (error) throw error;
+return data;
+}
+async function roxlabSignOut() {
+await sb.auth.signOut();
+}
+async function roxlabPushCloud(payload) {
+const { data: { user } } = await sb.auth.getUser();
+if (!user) return;
+const { error } = await sb
+.from("roxlab_data")
+.upsert(
+{ user_id: user.id, payload, updated_at: new Date().toISOString() },
+{ onConflict: "user_id" }
+);
+if (error) console.error("Sync push error:", error);
+}
+async function roxlabPullCloud() {
+const { data: { user } } = await sb.auth.getUser();
+if (!user) return null;
+const { data, error } = await sb
+.from("roxlab_data")
+.select("payload")
+.eq("user_id", user.id)
+.maybeSingle();
+if (error) {
+console.error("Sync pull error:", error);
+return null;
+}
+return data?.payload ?? null;
+}
+function roxlabCollectLocalData() {
+const out = {};
+for (let i = 0; i < localStorage.length; i++) {
+const key = localStorage.key(i);
+if (key && key.toLowerCase().includes("roxlab")) {
+out[key] = localStorage.getItem(key);
+}
+}
+return out;
+}
+function roxlabApplyCloudData(payload) {
+if (!payload || typeof payload !== "object") return;
+Object.entries(payload).forEach(([key, value]) => {
+if (typeof value === "string") localStorage.setItem(key, value);
+});
+}
+sb.auth.getSession()
+.then(({ data: { session } }) => {
+setGateLocked(!session, session?.user?.email || "");
+})
+.catch((error) => {
+if (statusEl) statusEl.textContent = error.message;
+});
+const gateForm = document.getElementById("authGateForm");
+if (gateForm) {
+gateForm.onsubmit = async (event) => {
+event.preventDefault();
+const email = document.getElementById("gateEmail").value.trim();
+const password = document.getElementById("gatePassword").value;
+try {
+if (authMode === "signup") {
+await roxlabSignUp(email, password);
+if (statusEl) statusEl.textContent = "Compte créé. Vérifie ta boîte mail si la confirmation est active.";
+return;
+}
+await roxlabSignIn(email, password);
+const cloud = await roxlabPullCloud();
+if (cloud) {
+roxlabApplyCloudData(cloud);
+location.reload();
+return;
+}
+await roxlabPushCloud(roxlabCollectLocalData());
+setGateLocked(false, email);
+} catch (error) {
+if (statusEl) statusEl.textContent = error.message;
+}
+};
+}
+const gateSignOut = document.getElementById("gateSignOutBtn");
+if (gateSignOut) {
+gateSignOut.onclick = async () => {
+await roxlabSignOut();
+setGateLocked(true);
+if (statusEl) statusEl.textContent = "Déconnecté.";
+};
+}
+sb.auth.onAuthStateChange((_event, session) => {
+setGateLocked(!session, session?.user?.email || "");
+});
 })();
 </script>
 <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
+if ('serviceWorker' in navigator) {
+window.addEventListener('load', () => {
+navigator.serviceWorker.register('./sw.js').catch(() => {});
+});
+}
 </script>
 </body>
-
 </html>
-
