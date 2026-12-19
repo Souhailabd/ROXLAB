@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>ROXLAB — Prépa Hyrox</title>
+
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#09090B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+--bg: #09090B;
+--card: rgba(24, 24, 27, 0.78);
+--border: rgba(255, 255, 255, 0.08);
+--accent: #FACC15;
+}
+*{box-sizing: border-box; -webkit-tap-highlight-color: transparent;}
+body {
+margin: 0;
+font-family: 'Inter', sans-serif;
+background-color: var(--bg);
+background-image:
+radial-gradient(circle at 20% 0%, rgba(250, 204, 21, 0.09), transparent 38%),
+radial-gradient(circle at 85% 20%, rgba(250, 204, 21, 0.05), transparent 32%);
+color: #F4F4F5;
+min-height: 100vh;
+}
+.font-display { font-family: 'Barlow Condensed', sans-serif; }
+.glass {
+background: var(--card);
+backdrop-filter: blur(14px);
+-webkit-backdrop-filter: blur(14px);
+border: 1px solid var(--border);
+}
+@keyframes pulseNeon {
+0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.35), 0 0 24px rgba(250, 204, 21, 0.18); }
+50% { box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.08), 0 0 36px rgba(250, 204, 21, 0.38); }
+}
+.pulse-neon { animation: pulseNeon 1.8s infinite; border-color: rgba(250, 204, 21, 0.65) !important; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.tab-panel { display: none; animation: fadeIn 0.22s ease; }
+.tab-panel.active { display: block; }
+input[type="range"] {
+-webkit-appearance: none;
+appearance: none;
+width: 100%;
+height: 6px;
+border-radius: 999px;
+background: #27272A;
+outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+-webkit-appearance: none;
+appearance: none;
+width: 18px;
+height: 18px;
+border-radius: 50%;
+background: #FACC15;
+cursor: pointer;
+box-shadow: 0 0 10px rgba(250, 204, 21, 0.55);
+}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+</style>
+</head>
+<body class="pb-24">
+<div class="max-w-md mx-auto min-h-screen flex flex-col">
+<!-- HEADER -->
+<header class="sticky top-0 z-30 glass border-x-0 border-t-0 px-4 py-3 flex items-center justify-between">
+<div>
+<div class="font-display font-black text-2xl tracking-wider leading-none flex items-center gap-1.5">
+<span class="text-yellow-400">ROX</span><span>LAB</span>
+<span class="text-[10px] font-sans font-bold px-1.5 py-0.5 rounded bg-yellow-400/15 text-yellow-400 border border-yellow-400/30">BETA</span>
+</div>
+<div id="headerCountdown" class="text-[11px] text-zinc-400 mt-0.5">Prépa Hyrox</div>
+</div>
+<button onclick="switchTab('profil')" class="flex items-center gap-2 bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 rounded-full pl-3 pr-1.5 py-1 transition">
+<div class="text-right leading-tight">
+<div id="headerRank" class="font-display font-extrabold text-xs tracking-wide text-yellow-400">HYBRIDE</div>
+<div id="headerXP" class="text-[10px] text-zinc-400 font-medium">350 XP</div>
+</div>
+<div id="headerAvatarWrap" class="w-8 h-8 rounded-full overflow-hidden border-2 border-yellow-400 bg-zinc-800 flex items-center justify-center text-xs font-bold text-yellow-400">
+S
+</div>
+</button>
+</header>
+<!-- CONTENT -->
+<main class="flex-1 px-4 pt-4 space-y-4">
+<!-- TAB 1: OBJECTIF -->
+<section id="tab-objectif" class="tab-panel active space-y-4">
+<div class="glass rounded-2xl p-4 relative overflow-hidden">
+<div class="flex items-center justify-between gap-3">
+<div>
+<span class="text-[11px] uppercase tracking-widest text-zinc-400 font-semibold">Temps estimé</span>
+<div id="estTotal" class="font-display font-black text-5xl text-white leading-none mt-1">1:20:00</div>
+<div id="estDelta" class="text-xs font-medium mt-2 text-yellow-400">Cible : 1:15:00 (+5:00)</div>
+</div>
+<div class="relative w-24 h-24 shrink-0">
+<svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+<circle cx="50" cy="50" r="42" stroke="#27272A" stroke-width="9" fill="none" />
+<circle id="goalRing" cx="50" cy="50" r="42" stroke="#FACC15" stroke-width="9" fill="none"
+stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="70" class="transition-all duration-300" />
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span id="ringRank" class="font-display font-extrabold text-sm text-yellow-400">HYBRIDE</span>
+<span id="ringPct" class="text-[10px] text-zinc-400">74%</span>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-xs">
+<span class="text-zinc-400">Point faible principal :</span>
+<span id="weakPointBadge" class="font-semibold text-red-400 bg-red-500/10 border border-red-500/30 px-2 py-0.5 rounded-full">Roxzone (+2:00)</span>
+</div>
+</div>
+<div class="glass rounded-2xl p-4 space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-display font-bold text-lg tracking-wide">OBJECTIF & ALLURE</h2>
+<select id="targetSelect" onchange="recalc()" class="bg-zinc-900 border border-zinc-700 rounded-lg text-xs px-2.5 py-1.5 text-yellow-400 font-semibold outline-none">
+<option value="3600">Sub 1h00 (PRO)</option>
+<option value="4200">Sub 1h10 (Athlète)</option>
+<option value="4500" selected>Sub 1h15 (Hybride+)</option>
+<option value="4800">Sub 1h20 (Hybride)</option>
+<option value="5400">Sub 1h30 (Challenger)</option>
+</select>
+</div>
+<div id="slidersContainer" class="space-y-3 pt-1"></div>
+</div>
+</section>
+<!-- TAB 2: CHRONO -->
+<section id="tab-chrono" class="tab-panel space-y-4">
+<div id="chronoCard" class="glass rounded-2xl p-5 text-center transition-all">
+<div class="text-xs uppercase tracking-widest text-zinc-400 font-semibold" id="chronoPhaseLabel">Prêt pour la simulation</div>
+<div id="chronoDisplay" class="font-display font-black text-6xl tracking-tight text-white my-2 tabular-nums">00:00.0</div>
+<div id="chronoNextStep" class="text-xs text-yellow-400 font-medium mb-4">Étape 1/17 : Run 1 (1 km)</div>
+<div class="grid grid-cols-2 gap-2.5">
+<button id="chronoStartBtn" onclick="toggleChrono()" class="bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-display font-extrabold text-lg tracking-wide py-2.5 rounded-xl transition">
+DÉMARRER
+</button>
+<button onclick="recordSplit()" class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-white font-display font-bold text-lg tracking-wide py-2.5 rounded-xl transition">
+SPLIT / VALIDER
+</button>
+</div>
+<div class="mt-2.5 flex items-center justify-center gap-4">
+<button onclick="resetChrono()" class="text-xs text-zinc-400 hover:text-white underline">Réinitialiser</button>
+<button id="publishFromChronoBtn" onclick="openWorkoutModalFromChrono()" class="hidden text-xs text-yellow-400 hover:text-yellow-300 font-semibold">
+Publier cette séance
+</button>
+</div>
+</div>
+<div class="glass rounded-2xl p-4">
+<h3 class="font-display font-bold text-lg tracking-wide mb-2">SPLITS ENREGISTRÉS</h3>
+<div id="splitsList" class="space-y-1.5 text-xs text-zinc-400">
+<p class="italic">Appuie sur Démarrer puis sur Split à chaque transition.</p>
+</div>
+</div>
+</section>
+<!-- TAB 3: SÉANCE -->
+<section id="tab-seance" class="tab-panel space-y-4">
+<div class="glass rounded-2xl p-4">
+<h2 class="font-display font-bold text-xl tracking-wide mb-1">MATÉRIEL DISPO EN SALLE</h2>
+<p class="text-xs text-zinc-400 mb-3">Décoche ce que tu n'as pas : la séance s'adapte automatiquement.</p>
+<div id="equipGrid" class="grid grid-cols-2 gap-2 text-xs"></div>
+</div>
+<div class="glass rounded-2xl p-4 space-y-3">
+<div class="flex items-center justify-between">
+<h3 class="font-display font-bold text-lg tracking-wide text-yellow-400">SÉANCE HYBRIDE DU JOUR</h3>
+<span class="text-[11px] bg-zinc-800 px-2 py-0.5 rounded-full text-zinc-300">~45 min</span>
+</div>
+<div id="workoutPlan" class="space-y-2.5 text-sm"></div>
+</div>
+</section>
+<!-- TAB 4: CHARGES -->
+<section id="tab-charges" class="tab-panel space-y-4">
+<div class="glass rounded-2xl p-4">
+<div class="flex items-center justify-between mb-3">
+<h2 class="font-display font-bold text-xl tracking-wide">CHARGES OFFICIELLES</h2>
+<select id="catSelect" onchange="renderCharges()" class="bg-zinc-900 border border-zinc-700 rounded-lg text-xs px-2.5 py-1.5 text-yellow-400 font-semibold outline-none">
+<option value="open_h">Open Homme</option>
+<option value="pro_h">Pro Homme</option>
+<option value="open_f">Open Femme</option>
+<option value="pro_f">Pro Femme</option>
+<option value="doubles_h">Doubles H</option>
+</select>
+</div>
+<div id="chargesList" class="divide-y divide-white/10 text-sm"></div>
+</div>
+</section>
+<!-- TAB 5: DÉFIS & RANGS -->
+<section id="tab-defis" class="tab-panel space-y-4">
+<div class="glass rounded-2xl p-4">
+<div class="flex items-center gap-4">
+<div id="rankAvatarSvg" class="w-16 h-16 shrink-0 rounded-2xl bg-zinc-900 border border-yellow-400/40 flex items-center justify-center"></div>
+<div class="flex-1 min-w-0">
+<div class="text-[11px] uppercase tracking-widest text-zinc-400 font-semibold">Personnage actif</div>
+<div id="rankTitle" class="font-display font-black text-2xl text-yellow-400 leading-tight">HYBRIDE</div>
+<div id="rankNextText" class="text-xs text-zinc-300 mt-0.5">Prochain palier : Athlète (≤ 1h10)</div>
+</div>
+</div>
+<div class="mt-3">
+<div class="flex justify-between text-[11px] text-zinc-400 mb-1">
+<span id="xpCurrentLabel">350 XP</span>
+<span>Objectif : PRO</span>
+</div>
+<div class="w-full h-2.5 bg-zinc-800 rounded-full overflow-hidden">
+<div id="rankProgressBar" class="h-full bg-yellow-400 rounded-full transition-all duration-300" style="width: 55%"></div>
+</div>
+</div>
+</div>
+<div class="glass rounded-2xl p-4">
+<h3 class="font-display font-bold text-lg tracking-wide mb-2">DÉFIS POUR DEVENIR PRO</h3>
+<div id="challengesList" class="space-y-2"></div>
+</div>
+</section>
+<!-- TAB 6: CHAT & COMMUNAUTÉ -->
+<section id="tab-chat" class="tab-panel space-y-3">
+<div class="flex items-center justify-between gap-2">
+<div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" id="roomTabs"></div>
+<button onclick="openWorkoutModal()" class="shrink-0 bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-display font-extrabold text-sm tracking-wide px-3 py-1.5 rounded-xl transition">
+SÉANCE
+</button>
+</div>
+<div id="chatFeed" class="space-y-2.5 min-h-[300px]"></div>
+<form onsubmit="sendChatMessage(event)" class="glass rounded-2xl p-2 flex items-center gap-2 sticky bottom-20">
+<input id="chatInput" type="text" placeholder="Écrire un message..." class="flex-1 bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-zinc-500" />
+<button type="submit" class="bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-bold text-xs px-3.5 py-2 rounded-xl transition">
+Envoyer
+</button>
+</form>
+<p class="text-[10px] text-center text-zinc-500">Aperçu local — prêt à être branché à Supabase Realtime.</p>
+</section>
+<!-- TAB 7: PROFIL & CONSEILS -->
+<section id="tab-profil" class="tab-panel space-y-4">
+<div class="glass rounded-2xl p-4 space-y-4">
+<div class="flex items-center gap-4">
+<label for="avatarUpload" class="relative cursor-pointer group shrink-0">
+<div id="profileAvatarWrap" class="w-16 h-16 rounded-full overflow-hidden border-2 border-yellow-400 bg-zinc-800 flex items-center justify-center font-display font-black text-2xl text-yellow-400">
+S
+</div>
+<span class="absolute bottom-0 right-0 bg-yellow-400 text-zinc-950 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shadow">📷</span>
+<input id="avatarUpload" type="file" accept="image/" class="hidden" onchange="handleAvatarUpload(event)" />
+</label>
+<div class="flex-1 min-w-0">
+<input id="profileName" type="text" value="Souhail" oninput="saveProfileMeta()" class="w-full bg-transparent font-display font-black text-2xl tracking-wide text-white outline-none border-b border-transparent focus:border-yellow-400" />
+<div class="text-xs text-yellow-400 font-semibold" id="profileRankLine">Rang HYBRIDE • 350 XP</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2.5 text-xs">
+<label class="space-y-1">
+<span class="text-zinc-400">Salle d'entraînement</span>
+<input id="profileGym" type="text" value="Basic-Fit" oninput="saveProfileMeta()" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-2 outline-none focus:border-yellow-400" />
+</label>
+<label class="space-y-1">
+<span class="text-zinc-400">Ville</span>
+<input id="profileCity" type="text" value="Grenoble" oninput="saveProfileMeta()" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-2 outline-none focus:border-yellow-400" />
+</label>
+<label class="col-span-2 space-y-1">
+<span class="text-zinc-400">Prochaine course Hyrox</span>
+<input id="profileRaceDate" type="date" value="2027-04-18" onchange="saveProfileMeta()" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-2 outline-none focus:border-yellow-400" />
+</label>
+</div>
+</div>
+<div class="glass rounded-2xl p-4 space-y-3">
+<div>
+<h3 class="font-display font-bold text-xl tracking-wide text-yellow-400">POINTS D'AMÉLIORATION & CONSEILS</h3>
+<p class="text-xs text-zinc-400">Analyse dynamique basée sur tes temps dans l'onglet Objectif.</p>
+</div>
+<div id="adviceList" class="space-y-2.5"></div>
+</div>
+</section>
+</main>
+<!-- BOTTOM NAV -->
+<nav class="fixed bottom-0 left-0 right-0 z-30 glass border-x-0 border-b-0">
+<div class="max-w-md mx-auto grid grid-cols-6 text-[10px] font-medium">
+<button onclick="switchTab('objectif')" data-tab="objectif" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-yellow-400">
+<span class="text-base">🎯</span><span>Objectif</span>
+</button>
+<button onclick="switchTab('chrono')" data-tab="chrono" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-zinc-400">
+<span class="text-base">⏱️</span><span>Chrono</span>
+</button>
+<button onclick="switchTab('seance')" data-tab="seance" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-zinc-400">
+<span class="text-base">🏋️</span><span>Séance</span>
+</button>
+<button onclick="switchTab('charges')" data-tab="charges" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-zinc-400">
+<span class="text-base">⚖️</span><span>Charges</span>
+</button>
+<button onclick="switchTab('defis')" data-tab="defis" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-zinc-400">
+<span class="text-base">🏆</span><span>Défis</span>
+</button>
+<button onclick="switchTab('chat')" data-tab="chat" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-zinc-400">
+<span class="text-base">💬</span><span>Chat</span>
+</button>
+</div>
+</nav>
+</div>
+<!-- MODAL PUBLIER UNE SÉANCE -->
+<div id="workoutModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-end sm:items-center justify-center p-3">
+<div class="glass rounded-2xl w-full max-w-md p-4 space-y-3 border border-yellow-400/30">
+<div class="flex items-center justify-between">
+<h3 class="font-display font-black text-xl tracking-wide text-yellow-400">PUBLIER MA SÉANCE</h3>
+<button onclick="closeWorkoutModal()" class="text-zinc-400 hover:text-white text-xl leading-none">×</button>
+</div>
+<form onsubmit="publishWorkout(event)" class="space-y-2.5 text-xs">
+<div class="grid grid-cols-2 gap-2">
+<label class="space-y-1">
+<span class="text-zinc-400">Type</span>
+<select id="wType" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-2 outline-none">
+<option>Simulation</option>
+<option>Compromised Run</option>
+<option>Renfo Stations</option>
+<option>Endurance</option>
+</select>
+</label>
+<label class="space-y-1">
+<span class="text-zinc-400">Chrono / Durée</span>
+<input id="wTime" type="text" required placeholder="42:15" value="42:15" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-2 outline-none" />
+</label>
+</div>
+<label class="space-y-1 block">
+<span class="text-zinc-400">Résumé (stations / distance)</span>
+<input id="wSummary" type="text" required placeholder="ex: 4x1km + 500m Row + 50 Wall Balls" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-2 outline-none" />
+</label>
+<div class="grid grid-cols-3 gap-2">
+<label class="space-y-1">
+<span class="text-zinc-400">RPE (1-10)</span>
+<input id="wRpe" type="number" min="1" max="10" value="8" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-2 outline-none" />
+</label>
+<label class="col-span-2 space-y-1">
+<span class="text-zinc-400">Photo (optionnelle)</span>
+<input id="wPhoto" type="file" accept="image/" class="w-full text-[11px] text-zinc-400" />
+</label>
+</div>
+<label class="space-y-1 block">
+<span class="text-zinc-400">Note perso</span>
+<textarea id="wCaption" rows="2" placeholder="Bonnes sensations sur la course malgré les jambes lourdes !" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-2 outline-none"></textarea>
+</label>
+<button type="submit" class="w-full bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-display font-extrabold text-base tracking-wide py-2.5 rounded-xl transition">
+PUBLIER DANS LE FIL
+</button>
+</form>
+</div>
+</div>
+<script>
+// ---------- STATE ----------
+const stations = [
+{ key: 'run', label: 'Course (8 × 1 km)', unit: 'min/km', min: 3.5, max: 7.0, step: 0.1, val: 5.0, mult: 8, targetRatio: 0.50,
+tip: 'Travaille le "compromised running" : enchaîne 1 km à allure seuil juste après des fentes ou burpees pour habituer tes jambes à la fatigue.' },
+{ key: 'roxzone', label: 'Roxzone (Transitions)', unit: 'min', min: 2.5, max: 12.0, step: 0.5, val: 6.0, mult: 1, targetRatio: 0.055,
+tip: 'Ne marche pas entre la station et la piste : trottine léger pour récupérer sans perdre 3 à 5 minutes gratuites.' },
+{ key: 'skierg', label: 'SkiErg (1000 m)', unit: 'min', min: 3.0, max: 7.0, step: 0.1, val: 4.5, mult: 1, targetRatio: 0.055,
+tip: 'Utilise le poids du corps en engageant les abdos plutôt que seulement les bras, cadence régulière autour de 36-40 coups/min.' },
+{ key: 'sledpush', label: 'Sled Push (50 m)', unit: 'min', min: 1.5, max: 7.0, step: 0.1, val: 3.5, mult: 1, targetRatio: 0.04,
+tip: 'Garde les bras tendus près du corps, buste bas, et fais de petits pas rapides sans t’arrêter au milieu de la longueur.' },
+{ key: 'sledpull', label: 'Sled Pull (50 m)', unit: 'min', min: 2.5, max: 8.5, step: 0.1, val: 5.0, mult: 1, targetRatio: 0.06,
+tip: 'Recule en marchant avec la corde tendue et verrouille le dos droit : laisse tes jambes tirer la charge.' },
+{ key: 'bbj', label: 'Burpee Broad Jumps (80 m)', unit: 'min', min: 2.5, max: 8.0, step: 0.1, val: 4.5, mult: 1, targetRatio: 0.055,
+tip: 'Maintiens un rythme constant sans explosion cardiaque. La technique "step-up" (un pied après l’autre) économise beaucoup d’énergie.' },
+{ key: 'row', label: 'Rowing (1000 m)', unit: 'min', min: 3.2, max: 6.5, step: 0.1, val: 4.3, mult: 1, targetRatio: 0.055,
+tip: 'Pousse fort avec les jambes et contrôle le retour : vise ton allure 2 km + 5 à 8 sec/500 m.' },
+{ key: 'farmers', label: 'Farmers Carry (200 m)', unit: 'min', min: 1.2, max: 4.5, step: 0.1, val: 2.2, mult: 1, targetRatio: 0.025,
+tip: 'Fixe un point loin devant, épaules basses, et ne lâche pas les kettlebells : chaque pause coûte 10 à 15 secondes.' },
+{ key: 'lunges', label: 'Sandbag Lunges (100 m)', unit: 'min', min: 2.5, max: 8.5, step: 0.1, val: 4.8, mult: 1, targetRatio: 0.06,
+tip: 'Alterne vite et touche doucement le genou au sol sans taper. Respire à chaque pas pour éviter de tétaniser les quadriceps.' },
+{ key: 'wallballs', label: 'Wall Balls (100 reps)', unit: 'min', min: 3.0, max: 10.0, step: 0.1, val: 5.7, mult: 1, targetRatio: 0.065,
+tip: 'Découpe en séries propres (ex: 4×25 ou 5×20) avec 5 sec de pause max : plus efficace que de partir à l’échec.' }
+];
+const ranks = [
+{ name: 'PRO', maxSec: 3600, color: '#FACC15', desc: 'Élite Hyrox' },
+{ name: 'ATHLÈTE', maxSec: 4200, color: '#38BDF8', desc: 'Niveau compétiteur' },
+{ name: 'HYBRIDE', maxSec: 4800, color: '#FACC15', desc: 'Équilibre course / force' },
+{ name: 'CHALLENGER', maxSec: 5400, color: '#A78BFA', desc: 'Base solide en place' },
+{ name: 'ROOKIE', maxSec: 99999, color: '#A1A1AA', desc: 'Prêt à décoller' }
+];
+const challenges = [
+{ id: 1, title: 'Valider un 5 km sous 22:00', xp: 150, done: true },
+{ id: 2, title: '1000 m Rameur sous 4:00', xp: 200, done: true },
+{ id: 3, title: '50 Wall Balls unbroken (poids officiel)', xp: 250, done: false },
+{ id: 4, title: 'Roxzone totale sous 4:30 en simulation', xp: 300, done: false },
+{ id: 5, title: 'Simulation demi-Hyrox sans pause', xp: 350, done: false }
+];
+const equipItems = [
+{ id: 'ski', label: 'SkiErg', checked: true },
+{ id: 'sled', label: 'Sled / Piste', checked: true },
+{ id: 'row', label: 'Rameur', checked: true },
+{ id: 'bag', label: 'Sandbag', checked: true },
+{ id: 'kb', label: 'Kettlebells', checked: true },
+{ id: 'wb', label: 'Wall Ball', checked: true }
+];
+const chargesData = {
+open_h: [['SkiErg', '1000 m'], ['Sled Push', '152 kg (50 m)'], ['Sled Pull', '103 kg (50 m)'], ['Burpee Broad Jump', '80 m'], ['Rowing', '1000 m'], ['Farmers Carry', '2 × 24 kg (200 m)'], ['Sandbag Lunges', '20 kg (100 m)'], ['Wall Balls', '100 reps × 6 kg']],
+pro_h: [['SkiErg', '1000 m'], ['Sled Push', '202 kg (50 m)'], ['Sled Pull', '153 kg (50 m)'], ['Burpee Broad Jump', '80 m'], ['Rowing', '1000 m'], ['Farmers Carry', '2 × 32 kg (200 m)'], ['Sandbag Lunges', '30 kg (100 m)'], ['Wall Balls', '100 reps × 9 kg']],
+open_f: [['SkiErg', '1000 m'], ['Sled Push', '102 kg (50 m)'], ['Sled Pull', '78 kg (50 m)'], ['Burpee Broad Jump', '80 m'], ['Rowing', '1000 m'], ['Farmers Carry', '2 × 16 kg (200 m)'], ['Sandbag Lunges', '10 kg (100 m)'], ['Wall Balls', '75 reps × 4 kg']],
+pro_f: [['SkiErg', '1000 m'], ['Sled Push', '152 kg (50 m)'], ['Sled Pull', '103 kg (50 m)'], ['Burpee Broad Jump', '80 m'], ['Rowing', '1000 m'], ['Farmers Carry', '2 × 24 kg (200 m)'], ['Sandbag Lunges', '20 kg (100 m)'], ['Wall Balls', '100 reps × 6 kg']],
+doubles_h: [['SkiErg', '1000 m (partagé)'], ['Sled Push', '152 kg (partagé)'], ['Sled Pull', '103 kg (partagé)'], ['Burpee Broad Jump', '80 m (partagé)'], ['Rowing', '1000 m (partagé)'], ['Farmers Carry', '2 × 24 kg (partagé)'], ['Sandbag Lunges', '20 kg (partagé)'], ['Wall Balls', '100 reps × 6 kg (partagé)']]
+};
+const raceSequence = [
+'Run 1 (1 km)', 'SkiErg (1000 m)', 'Run 2 (1 km)', 'Sled Push (50 m)',
+'Run 3 (1 km)', 'Sled Pull (50 m)', 'Run 4 (1 km)', 'Burpee Broad Jumps (80 m)',
+'Run 5 (1 km)', 'Rowing (1000 m)', 'Run 6 (1 km)', 'Farmers Carry (200 m)',
+'Run 7 (1 km)', 'Sandbag Lunges (100 m)', 'Run 8 (1 km)', 'Wall Balls (100 reps)', 'FINISH'
+];
+let activeRoom = 'Général';
+const rooms = ['Général', 'Séances', 'Doubles / Partenaires', 'Conseils Stations'];
+let userAvatarData = null;
+let feedItems = [
+{ id: 101, room: 'Séances', type: 'workout', user: 'Camille R.', rank: 'ATHLÈTE', time: 'Il y a 18 min',
+sessionType: 'Compromised Run', duration: '44:10', summary: '4×1km + 500m Row + 50 Wall Balls', rpe: 8,
+caption: 'Gros travail mental sur le 4e km après les wall balls 🔥', photo: null, reactions: { '🔥': 4, '💪': 2, '👏': 3 }, myReact: {} },
+{ id: 102, room: 'Général', type: 'msg', user: 'Lucas M.', rank: 'HYBRIDE', time: 'Il y a 32 min',
+text: 'Qui s’inscrit au prochain Hyrox France en Doubles Homme ? Je cherche un binôme à ~5:00/km !', reactions: { '🔥': 1, '💪': 3, '👏': 0 }, myReact: {} },
+{ id: 103, room: 'Doubles / Partenaires', type: 'msg', user: 'Nadia B.', rank: 'CHALLENGER', time: 'Il y a 1 h',
+text: 'Je suis à la recherche d’une partenaire Open Femme pour s’entraîner le samedi matin.', reactions: { '🔥': 2, '💪': 1, '👏': 2 }, myReact: {} },
+{ id: 104, room: 'Conseils Stations', type: 'msg', user: 'Théo D.', rank: 'PRO', time: 'Il y a 2 h',
+text: 'Astuce Sled Pull : ne vous penchez pas trop en arrière, reculez en cadence régulière pour garder du jus pour les burpees.', reactions: { '🔥': 5, '💪': 4, '👏': 6 }, myReact: {} }
+];
+// ---------- LOCALSTORAGE ----------
+const STORAGE_KEYS = {
+STATIONS: 'roxlab_stations',
+TARGET: 'roxlab_target',
+CHALLENGES: 'roxlab_challenges',
+EQUIP: 'roxlab_equip',
+PROFILE: 'roxlab_profile',
+FEED: 'roxlab_feed'
+};
+function safeStorageGet(key) {
+try {
+const val = localStorage.getItem(key);
+return val ? JSON.parse(val) : null;
+} catch (e) {
+console.warn('Erreur lecture localStorage', key, e);
+return null;
+}
+}
+function safeStorageSet(key, value) {
+try {
+localStorage.setItem(key, JSON.stringify(value));
+} catch (e) {
+console.warn('Erreur écriture localStorage', key, e);
+if (key === STORAGE_KEYS.FEED && Array.isArray(value)) {
+try {
+const pruned = value.slice(0, 20).map((it, idx) => {
+if (idx > 2 && it.photo) return { ...it, photo: null };
+return it;
+});
+localStorage.setItem(key, JSON.stringify(pruned));
+} catch (e2) {
+console.warn('Erreur repli localStorage feed', e2);
+}
+}
+}
+}
+function compressImage(dataUrl, maxDim, quality, callback) {
+const img = new Image();
+img.onload = () => {
+try {
+let w = img.width, h = img.height;
+if (w > maxDim || h > maxDim) {
+if (w > h) {
+h = Math.round((h * maxDim) / w);
+w = maxDim;
+} else {
+w = Math.round((w * maxDim) / h);
+h = maxDim;
+}
+}
+const canvas = document.createElement('canvas');
+canvas.width = w;
+canvas.height = h;
+const ctx = canvas.getContext('2d');
+ctx.drawImage(img, 0, 0, w, h);
+callback(canvas.toDataURL('image/jpeg', quality));
+} catch (err) {
+callback(dataUrl);
+}
+};
+img.onerror = () => callback(dataUrl);
+img.src = dataUrl;
+}
+function saveStationsStorage() {
+const map = {};
+stations.forEach(st => { map[st.key] = st.val; });
+safeStorageSet(STORAGE_KEYS.STATIONS, map);
+}
+function loadStationsStorage() {
+const saved = safeStorageGet(STORAGE_KEYS.STATIONS);
+if (saved && typeof saved === 'object') {
+stations.forEach(st => {
+if (typeof saved[st.key] === 'number' && !isNaN(saved[st.key])) {
+st.val = Math.max(st.min, Math.min(st.max, saved[st.key]));
+}
+});
+}
+}
+function saveTargetStorage() {
+const sel = document.getElementById('targetSelect');
+if (sel) {
+safeStorageSet(STORAGE_KEYS.TARGET, sel.value);
+}
+}
+function loadTargetStorage() {
+const saved = safeStorageGet(STORAGE_KEYS.TARGET);
+if (saved) {
+const sel = document.getElementById('targetSelect');
+if (sel && [...sel.options].some(o => o.value === String(saved))) {
+sel.value = String(saved);
+}
+}
+}
+function saveChallengesStorage() {
+const map = {};
+challenges.forEach(c => { map[c.id] = c.done; });
+safeStorageSet(STORAGE_KEYS.CHALLENGES, map);
+}
+function loadChallengesStorage() {
+const saved = safeStorageGet(STORAGE_KEYS.CHALLENGES);
+if (saved && typeof saved === 'object') {
+challenges.forEach(c => {
+if (typeof saved[c.id] === 'boolean') {
+c.done = saved[c.id];
+}
+});
+}
+}
+function saveEquipStorage() {
+const map = {};
+equipItems.forEach(eq => { map[eq.id] = eq.checked; });
+safeStorageSet(STORAGE_KEYS.EQUIP, map);
+}
+function loadEquipStorage() {
+const saved = safeStorageGet(STORAGE_KEYS.EQUIP);
+if (saved && typeof saved === 'object') {
+equipItems.forEach(eq => {
+if (typeof saved[eq.id] === 'boolean') {
+eq.checked = saved[eq.id];
+}
+});
+}
+}
+function saveProfileStorage() {
+const nameEl = document.getElementById('profileName');
+const gymEl = document.getElementById('profileGym');
+const cityEl = document.getElementById('profileCity');
+const dateEl = document.getElementById('profileRaceDate');
+safeStorageSet(STORAGE_KEYS.PROFILE, {
+name: nameEl ? nameEl.value : '',
+gym: gymEl ? gymEl.value : '',
+city: cityEl ? cityEl.value : '',
+raceDate: dateEl ? dateEl.value : '',
+avatar: userAvatarData
+});
+}
+function loadProfileStorage() {
+const saved = safeStorageGet(STORAGE_KEYS.PROFILE);
+if (saved && typeof saved === 'object') {
+if (typeof saved.name === 'string') {
+const el = document.getElementById('profileName');
+if (el) el.value = saved.name;
+}
+if (typeof saved.gym === 'string') {
+const el = document.getElementById('profileGym');
+if (el) el.value = saved.gym;
+}
+if (typeof saved.city === 'string') {
+const el = document.getElementById('profileCity');
+if (el) el.value = saved.city;
+}
+if (typeof saved.raceDate === 'string') {
+const el = document.getElementById('profileRaceDate');
+if (el) el.value = saved.raceDate;
+}
+if (saved.avatar) {
+userAvatarData = saved.avatar;
+const hWrap = document.getElementById('headerAvatarWrap');
+const pWrap = document.getElementById('profileAvatarWrap');
+if (hWrap) hWrap.innerHTML = `<img src="${userAvatarData}" class="w-full h-full object-cover" />`;
+if (pWrap) pWrap.innerHTML = `<img src="${userAvatarData}" class="w-full h-full object-cover" />`;
+}
+}
+}
+function saveFeedStorage() {
+safeStorageSet(STORAGE_KEYS.FEED, feedItems);
+}
+function loadFeedStorage() {
+const saved = safeStorageGet(STORAGE_KEYS.FEED);
+if (Array.isArray(saved) && saved.length > 0) {
+feedItems = saved;
+}
+}
+// ---------- HELPERS ----------
+function fmtTime(totalSec) {
+const s = Math.max(0, Math.round(totalSec));
+const h = Math.floor(s / 3600);
+const m = Math.floor((s % 3600) / 60);
+const sec = s % 60;
+if (h > 0) return `${h}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+function getRankInfo(totalSec) {
+for (let i = 0; i < ranks.length; i++) {
+if (totalSec <= ranks[i].maxSec) {
+return { current: ranks[i], next: i > 0 ? ranks[i - 1] : null };
+}
+}
+return { current: ranks[ranks.length - 1], next: ranks[ranks.length - 2] };
+}
+function getTotalXP() {
+return challenges.filter(c => c.done).reduce((sum, c) => sum + c.xp, 0);
+}
+// ---------- NAVIGATION ----------
+function switchTab(tabId) {
+document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+document.getElementById('tab-' + tabId).classList.add('active');
+document.querySelectorAll('.nav-btn').forEach(b => {
+const active = b.dataset.tab === tabId;
+b.classList.toggle('text-yellow-400', active);
+b.classList.toggle('text-zinc-400', !active);
+});
+}
+// ---------- OBJECTIF & CONSEILS ----------
+function renderSliders() {
+const container = document.getElementById('slidersContainer');
+container.innerHTML = stations.map((st, idx) => `
+<div class="space-y-1">
+<div class="flex justify-between text-xs">
+<span class="font-medium text-zinc-200">${st.label}</span>
+<span id="val-${st.key}" class="font-bold text-yellow-400 tabular-nums">${st.val.toFixed(1)} ${st.unit}</span>
+</div>
+<input type="range" min="${st.min}" max="${st.max}" step="${st.step}" value="${st.val}"
+oninput="updateStation(${idx}, this.value)" />
+</div>
+`).join('');
+}
+function updateStation(idx, value) {
+stations[idx].val = parseFloat(value);
+document.getElementById('val-' + stations[idx].key).textContent = `${stations[idx].val.toFixed(1)} ${stations[idx].unit}`;
+recalc();
+}
+function recalc() {
+const targetSec = parseInt(document.getElementById('targetSelect').value, 10);
+let totalSec = 0;
+const gaps = stations.map(st => {
+const sec = st.val * st.mult * 60;
+totalSec += sec;
+const idealSec = targetSec * st.targetRatio;
+return { ...st, sec, gap: sec - idealSec };
+}).sort((a, b) => b.gap - a.gap);
+const diff = totalSec - targetSec;
+const sign = diff >= 0 ? '+' : '-';
+document.getElementById('estTotal').textContent = fmtTime(totalSec);
+const deltaEl = document.getElementById('estDelta');
+deltaEl.textContent = `Cible : ${fmtTime(targetSec)} (${sign}${fmtTime(Math.abs(diff))})`;
+deltaEl.className = `text-xs font-medium mt-2 ${diff <= 0 ? 'text-emerald-400' : 'text-yellow-400'}`;
+const pct = Math.max(15, Math.min(100, Math.round((targetSec / totalSec) * 100)));
+const offset = 264 - (264 * pct) / 100;
+document.getElementById('goalRing').style.strokeDashoffset = offset;
+document.getElementById('ringPct').textContent = `${pct}%`;
+const worst = gaps[0];
+const badge = document.getElementById('weakPointBadge');
+if (worst.gap > 0) {
+badge.textContent = `${worst.label.split(' (')[0]} (+${fmtTime(worst.gap)})`;
+badge.className = 'font-semibold text-red-400 bg-red-500/10 border border-red-500/30 px-2 py-0.5 rounded-full';
+} else {
+badge.textContent = 'En avance partout !';
+badge.className = 'font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full';
+}
+// Rank sync
+const { current, next } = getRankInfo(totalSec);
+document.getElementById('ringRank').textContent = current.name;
+document.getElementById('headerRank').textContent = current.name;
+document.getElementById('rankTitle').textContent = current.name;
+document.getElementById('profileRankLine').textContent = `Rang ${current.name} • ${getTotalXP()} XP`;
+document.getElementById('rankNextText').textContent = next ? `Prochain palier : ${next.name} (≤ ${fmtTime(next.maxSec)})` : 'Tu as atteint le palier maximal PRO !';
+document.getElementById('rankAvatarSvg').innerHTML = `
+<svg viewBox="0 0 64 64" class="w-12 h-12">
+<circle cx="32" cy="22" r="11" fill="${current.color}" />
+<path d="M14 54c0-10 8-16 18-16s18 6 18 16" fill="${current.color}" opacity="0.85" />
+<path d="M22 22h20" stroke="#09090B" stroke-width="3" stroke-linecap="round"/>
+</svg>`;
+const xp = getTotalXP();
+document.getElementById('headerXP').textContent = `${xp} XP`;
+document.getElementById('xpCurrentLabel').textContent = `${xp} XP`;
+document.getElementById('rankProgressBar').style.width = `${Math.min(100, Math.round((xp / 1250) * 100))}%`;
+// Dynamic advice
+const adviceEl = document.getElementById('adviceList');
+adviceEl.innerHTML = gaps.slice(0, 3).map((g, i) => `
+<div class="bg-zinc-900/80 border border-zinc-800 rounded-xl p-3 space-y-1">
+<div class="flex items-center justify-between text-xs">
+<span class="font-bold text-white">${i + 1}. ${g.label.split(' (')[0]}</span>
+<span class="${g.gap > 0 ? 'text-red-400' : 'text-emerald-400'} font-semibold">
+${g.gap > 0 ? '+' + fmtTime(g.gap) + ' à gagner' : 'Dans la cible'}
+</span>
+</div>
+<p class="text-xs text-zinc-400 leading-relaxed">${g.tip}</p>
+</div>
+`).join('');
+}
+// ---------- CHRONO ----------
+let chronoTimer = null, chronoStart = 0, chronoElapsed = 0, splitIndex = 0, splits = [];
+function formatChronoMs(ms) {
+const totalSec = ms / 1000;
+const m = Math.floor(totalSec / 60);
+const s = Math.floor(totalSec % 60);
+const d = Math.floor((ms % 1000) / 100);
+return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${d}`;
+}
+function toggleChrono() {
+const btn = document.getElementById('chronoStartBtn');
+const card = document.getElementById('chronoCard');
+if (chronoTimer) {
+clearInterval(chronoTimer);
+chronoTimer = null;
+btn.textContent = 'REPRENDRE';
+card.classList.remove('pulse-neon');
+} else {
+chronoStart = Date.now() - chronoElapsed;
+chronoTimer = setInterval(() => {
+chronoElapsed = Date.now() - chronoStart;
+document.getElementById('chronoDisplay').textContent = formatChronoMs(chronoElapsed);
+}, 100);
+btn.textContent = 'PAUSE';
+card.classList.add('pulse-neon');
+document.getElementById('chronoPhaseLabel').textContent = 'Simulation en cours';
+document.getElementById('publishFromChronoBtn').classList.remove('hidden');
+}
+}
+function recordSplit() {
+if (chronoElapsed === 0) return;
+const step = raceSequence[splitIndex] || 'Extra';
+const prev = splits.length ? splits[splits.length - 1].totalMs : 0;
+splits.push({ step, lapMs: chronoElapsed - prev, totalMs: chronoElapsed });
+splitIndex = Math.min(splitIndex + 1, raceSequence.length - 1);
+document.getElementById('chronoNextStep').textContent = `Étape ${Math.min(splitIndex + 1, 17)}/17 : ${raceSequence[splitIndex]}`;
+document.getElementById('splitsList').innerHTML = splits.slice().reverse().map(sp => `
+<div class="flex justify-between items-center bg-zinc-900/70 px-3 py-1.5 rounded-lg">
+<span class="text-zinc-200 font-medium">${sp.step}</span>
+<span class="tabular-nums text-yellow-400 font-semibold">${formatChronoMs(sp.lapMs)}</span>
+</div>
+`).join('');
+}
+function resetChrono() {
+if (chronoTimer) clearInterval(chronoTimer);
+chronoTimer = null; chronoElapsed = 0; splitIndex = 0; splits = [];
+document.getElementById('chronoDisplay').textContent = '00:00.0';
+document.getElementById('chronoStartBtn').textContent = 'DÉMARRER';
+document.getElementById('chronoCard').classList.remove('pulse-neon');
+document.getElementById('chronoPhaseLabel').textContent = 'Prêt pour la simulation';
+document.getElementById('chronoNextStep').textContent = 'Étape 1/17 : Run 1 (1 km)';
+document.getElementById('splitsList').innerHTML = '<p class="italic">Appuie sur Démarrer puis sur Split à chaque transition.</p>';
+document.getElementById('publishFromChronoBtn').classList.add('hidden');
+}
+// ---------- SÉANCE ----------
+function renderEquip() {
+document.getElementById('equipGrid').innerHTML = equipItems.map((eq, i) => `
+<label class="flex items-center gap-2 bg-zinc-900/80 border border-zinc-800 rounded-xl px-3 py-2 cursor-pointer">
+<input type="checkbox" ${eq.checked ? 'checked' : ''} onchange="toggleEquip(${i})" class="accent-yellow-400 w-4 h-4" />
+<span>${eq.label}</span>
+</label>
+`).join('');
+renderWorkoutPlan();
+}
+function toggleEquip(i) { equipItems[i].checked = !equipItems[i].checked; renderWorkoutPlan(); }
+function renderWorkoutPlan() {
+const has = id => equipItems.find(e => e.id === id)?.checked;
+const blocks = [
+{ title: 'Bloc 1 — Échauffement (8 min)', desc: '5 min footing léger + mobilité hanches/épaules + 2×10 squats.' },
+{ title: 'Bloc 2 — Compromised Running (3 tours)', desc: `400 m course rapide + ${has('ski') ? '500 m SkiErg' : '25 kettlebell swings / burpees'} + ${has('sled') ? '25 m Sled Push' : '40 m fentes marchées lourdes'}.` },
+{ title: 'Bloc 3 — Endurance hybride (2 tours)', desc: `${has('row') ? '500 m Rameur' : '300 m course soutenue'} + ${has('kb') ? '50 m Farmers Carry' : '60 s planche gainage'} + ${has('bag') ? '20 Sandbag Lunges' : '20 Jumping Lunges'}.` },
+{ title: 'Bloc 4 — Finisher', desc: has('wb') ? '60 Wall Balls en 3×20 (repos 15 s max).' : '60 Thrusters légers haltères ou air squats rythmés.' }
+];
+document.getElementById('workoutPlan').innerHTML = blocks.map(b => `
+<div class="bg-zinc-900/75 border border-zinc-800 rounded-xl p-3">
+<div class="font-bold text-white text-xs">${b.title}</div>
+<div class="text-xs text-zinc-400 mt-1">${b.desc}</div>
+</div>
+`).join('');
+}
+// ---------- CHARGES ----------
+function renderCharges() {
+const cat = document.getElementById('catSelect').value;
+document.getElementById('chargesList').innerHTML = chargesData[cat].map(([name, val]) => `
+<div class="py-2.5 flex justify-between items-center text-xs">
+<span class="text-zinc-300 font-medium">${name}</span>
+<span class="text-yellow-400 font-bold">${val}</span>
+</div>
+`).join('');
+}
+// ---------- DÉFIS ----------
+function renderChallenges() {
+document.getElementById('challengesList').innerHTML = challenges.map((c, i) => `
+<label class="flex items-center justify-between gap-3 bg-zinc-900/80 border ${c.done ? 'border-yellow-400/50' : 'border-zinc-800'} rounded-xl px-3 py-2.5 cursor-pointer">
+<div class="flex items-center gap-2.5">
+<input type="checkbox" ${c.done ? 'checked' : ''} onchange="toggleChallenge(${i})" class="accent-yellow-400 w-4 h-4" />
+<span class="text-xs ${c.done ? 'line-through text-zinc-400' : 'text-zinc-100 font-medium'}">${c.title}</span>
+</div>
+<span class="text-[11px] font-bold text-yellow-400 shrink-0">+${c.xp} XP</span>
+</label>
+`).join('');
+}
+function toggleChallenge(i) {
+challenges[i].done = !challenges[i].done;
+renderChallenges();
+recalc();
+}
+// ---------- CHAT & SÉANCES ----------
+function renderRooms() {
+document.getElementById('roomTabs').innerHTML = rooms.map(r => `
+<button onclick="setRoom('${r}')" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full border transition ${activeRoom === r ? 'bg-yellow-400/20 border-yellow-400 text-yellow-400' : 'bg-zinc-900 border-zinc-800 text-zinc-400'}">
+# ${r}
+</button>
+`).join('');
+}
+function setRoom(r) { activeRoom = r; renderRooms(); renderFeed(); }
+function avatarHtml(name, isMe = false) {
+if (isMe && userAvatarData) return `<img src="${userAvatarData}" class="w-8 h-8 rounded-full object-cover border border-yellow-400" />`;
+return `<div class="w-8 h-8 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-xs font-bold text-yellow-400">${name.charAt(0).toUpperCase()}</div>`;
+}
+function renderFeed() {
+const items = feedItems.filter(it => it.room === activeRoom || (activeRoom === 'Général' && it.type === 'workout'));
+const el = document.getElementById('chatFeed');
+if (!items.length) {
+el.innerHTML = `<div class="glass rounded-2xl p-6 text-center text-xs text-zinc-400">Aucun message ici pour l'instant. Lance la discussion !</div>`;
+return;
+}
+el.innerHTML = items.map(it => {
+const reacts = ['🔥', '💪', '👏'].map(em => `
+<button onclick="toggleReaction(${it.id}, '${em}')" class="text-[11px] px-2 py-0.5 rounded-full border transition ${it.myReact[em] ? 'bg-yellow-400/20 border-yellow-400 text-yellow-400' : 'bg-zinc-900 border-zinc-800 text-zinc-400'}">
+${em} ${it.reactions[em] || 0}
+</button>
+`).join('');
+if (it.type === 'workout') {
+return `
+<div class="glass rounded-2xl p-3.5 border border-yellow-400/35 space-y-2">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+${avatarHtml(it.user, it.isMe)}
+<div>
+<div class="flex items-center gap-1.5">
+<span class="text-xs font-bold text-white">${it.user}</span>
+<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-yellow-400/15 text-yellow-400">${it.rank}</span>
+</div>
+<div class="text-[10px] text-zinc-500">${it.time}</div>
+</div>
+</div>
+<span class="text-[10px] font-bold uppercase tracking-wide bg-yellow-400 text-zinc-950 px-2 py-0.5 rounded-full">${it.sessionType}</span>
+</div>
+<div class="grid grid-cols-3 gap-1.5 text-center text-xs">
+<div class="bg-zinc-900/90 rounded-lg py-1.5"><div class="text-[9px] text-zinc-400">CHRONO</div><div class="font-display font-bold text-base text-yellow-400">${it.duration}</div></div>
+<div class="bg-zinc-900/90 rounded-lg py-1.5"><div class="text-[9px] text-zinc-400">RPE</div><div class="font-display font-bold text-base text-white">${it.rpe}/10</div></div>
+<div class="bg-zinc-900/90 rounded-lg py-1.5"><div class="text-[9px] text-zinc-400">FORMAT</div><div class="font-semibold text-[11px] text-zinc-200 truncate px-1">Hyrox</div></div>
+</div>
+<div class="text-xs font-semibold text-zinc-200">${it.summary}</div>
+${it.photo ? `<img src="${it.photo}" class="w-full max-h-52 object-cover rounded-xl border border-white/10" />` : ''}
+${it.caption ? `<p class="text-xs text-zinc-400">${it.caption}</p>` : ''}
+<div class="flex gap-1.5 pt-1">${reacts}</div>
+</div>`;
+}
+return `
+<div class="glass rounded-2xl p-3 space-y-2">
+<div class="flex items-center gap-2">
+${avatarHtml(it.user, it.isMe)}
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="text-xs font-bold text-white">${it.user}</span>
+<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-yellow-400">${it.rank}</span>
+<span class="text-[10px] text-zinc-500 ml-auto">${it.time}</span>
+</div>
+</div>
+</div>
+<p class="text-xs text-zinc-200 leading-relaxed">${it.text}</p>
+<div class="flex gap-1.5">${reacts}</div>
+</div>`;
+}).join('');
+}
+function toggleReaction(id, em) {
+const it = feedItems.find(x => x.id === id);
+if (!it) return;
+if (it.myReact[em]) { it.myReact[em] = false; it.reactions[em]--; }
+else { it.myReact[em] = true; it.reactions[em] = (it.reactions[em] || 0) + 1; }
+renderFeed();
+}
+function sendChatMessage(e) {
+e.preventDefault();
+const input = document.getElementById('chatInput');
+const text = input.value.trim();
+if (!text) return;
+const name = document.getElementById('profileName').value || 'Athlète';
+const rank = document.getElementById('headerRank').textContent;
+feedItems.unshift({ id: Date.now(), room: activeRoom, type: 'msg', user: name, rank, isMe: true, time: 'À l’instant', text, reactions: { '🔥': 0, '💪': 0, '👏': 0 }, myReact: {} });
+input.value = '';
+renderFeed();
+}
+// ---------- WORKOUT MODAL ----------
+function openWorkoutModal() {
+const m = document.getElementById('workoutModal');
+m.classList.remove('hidden'); m.classList.add('flex');
+}
+function openWorkoutModalFromChrono() {
+document.getElementById('wTime').value = formatChronoMs(chronoElapsed).split('.')[0];
+document.getElementById('wSummary').value = `${splits.length} étapes validées en simulation`;
+openWorkoutModal();
+}
+function closeWorkoutModal() {
+const m = document.getElementById('workoutModal');
+m.classList.add('hidden'); m.classList.remove('flex');
+}
+function publishWorkout(e) {
+e.preventDefault();
+const name = document.getElementById('profileName').value || 'Athlète';
+const rank = document.getElementById('headerRank').textContent;
+const photoFile = document.getElementById('wPhoto').files[0];
+const pushItem = (photoUrl) => {
+feedItems.unshift({
+id: Date.now(), room: 'Séances', type: 'workout', user: name, rank, isMe: true, time: 'À l’instant',
+sessionType: document.getElementById('wType').value,
+duration: document.getElementById('wTime').value,
+summary: document.getElementById('wSummary').value,
+rpe: document.getElementById('wRpe').value,
+caption: document.getElementById('wCaption').value,
+photo: photoUrl, reactions: { '🔥': 0, '💪': 0, '👏': 0 }, myReact: {}
+});
+closeWorkoutModal();
+switchTab('chat');
+setRoom('Séances');
+};
+if (photoFile) {
+const reader = new FileReader();
+reader.onload = ev => pushItem(ev.target.result);
+reader.readAsDataURL(photoFile);
+} else {
+pushItem(null);
+}
+}
+// ---------- PROFIL & AVATAR ----------
+function handleAvatarUpload(e) {
+const file = e.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = ev => {
+userAvatarData = ev.target.result;
+document.getElementById('headerAvatarWrap').innerHTML = `<img src="${userAvatarData}" class="w-full h-full object-cover" />`;
+document.getElementById('profileAvatarWrap').innerHTML = `<img src="${userAvatarData}" class="w-full h-full object-cover" />`;
+renderFeed();
+};
+reader.readAsDataURL(file);
+}
+function saveProfileMeta() {
+const name = document.getElementById('profileName').value || 'S';
+if (!userAvatarData) {
+document.getElementById('headerAvatarWrap').textContent = name.charAt(0).toUpperCase();
+document.getElementById('profileAvatarWrap').textContent = name.charAt(0).toUpperCase();
+}
+const dateVal = document.getElementById('profileRaceDate').value;
+if (dateVal) {
+const days = Math.ceil((new Date(dateVal) - new Date()) / 86400000);
+document.getElementById('headerCountdown').textContent = days > 0 ? `Course dans J-${days}` : 'Jour de course !';
+}
+}
+// ---------- INIT ----------
+renderSliders();
+recalc();
+renderEquip();
+renderCharges();
+renderChallenges();
+renderRooms();
+renderFeed();
+saveProfileMeta();
+</script>
+</body>
+</html>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
