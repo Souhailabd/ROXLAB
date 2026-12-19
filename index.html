@@ -69,6 +69,20 @@ box-shadow: 0 0 10px rgba(250, 204, 21, 0.55);
 }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+body.auth-locked .roxlab-shell { display: none !important; }
+#roxlabAuthGate {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background:
+    radial-gradient(circle at 50% 10%, rgba(250, 204, 21, 0.16), transparent 45%),
+    #09090B;
+}
+body.auth-locked #roxlabAuthGate { display: flex; }
 </style>
 </head>
 <body class="pb-24">
@@ -348,6 +362,49 @@ S
 PUBLIER DANS LE FIL
 </button>
 </form>
+</div>
+<div id="roxlabAuthGate">
+  <div class="glass w-full max-w-sm rounded-3xl p-6 border border-yellow-400/25 space-y-5 shadow-2xl">
+    <div class="text-center space-y-1">
+      <div class="font-display font-black text-4xl tracking-wider">
+        <span class="text-yellow-400">ROX</span><span>LAB</span>
+      </div>
+      <p class="text-xs text-zinc-400">Connecte-toi ou crée ton compte pour synchroniser PC ↔ iPhone</p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-1.5 bg-zinc-900/90 p-1 rounded-xl border border-zinc-800 text-xs font-bold">
+      <button id="tabLogin" type="button" onclick="setAuthMode('login')" class="py-2 rounded-lg bg-yellow-400 text-zinc-950">
+        Connexion
+      </button>
+      <button id="tabSignup" type="button" onclick="setAuthMode('signup')" class="py-2 rounded-lg text-zinc-400">
+        Inscription
+      </button>
+    </div>
+
+    <form id="authGateForm" class="space-y-3 text-sm">
+      <input id="gateEmail" type="email" required autocomplete="email" placeholder="Email"
+        class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-700 text-white placeholder:text-zinc-500 outline-none focus:border-yellow-400" />
+      <input id="gatePassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Mot de passe (6+ car.)"
+        class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-700 text-white placeholder:text-zinc-500 outline-none focus:border-yellow-400" />
+      <button id="gateSubmitBtn" type="submit"
+        class="w-full py-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-display font-extrabold text-lg tracking-wide transition">
+        SE CONNECTER
+      </button>
+    </form>
+
+    <p id="gateStatus" class="text-xs text-center text-zinc-400 min-h-[18px]"></p>
+
+    <div id="gateConnectedActions" class="hidden space-y-2 pt-1 border-t border-white/10">
+      <button type="button" onclick="document.body.classList.remove('auth-locked'); document.getElementById('roxlabAuthGate').style.display='none';"
+        class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold">
+        Continuer vers ROXLAB
+      </button>
+      <button id="gateSignOutBtn" type="button"
+        class="w-full py-2 rounded-xl border border-red-500/40 text-red-300 text-xs font-semibold">
+        Se déconnecter
+      </button>
+    </div>
+  </div>
 </div>
 </div>
 <script>
@@ -975,29 +1032,10 @@ renderRooms();
 renderFeed();
 saveProfileMeta();
 </script>
-<div id="roxlabAuthModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;align-items:center;justify-content:center;padding:16px;">
-  <div style="background:#141821;color:#fff;padding:20px;border-radius:14px;width:100%;max-width:360px;border:1px solid #2a3242;">
-    <h3 style="margin:0 0 12px;font-size:18px;">Compte ROXLAB</h3>
-    <input id="authEmail" type="email" placeholder="Email" style="width:100%;margin-bottom:8px;padding:10px;border-radius:8px;border:1px solid #333;background:#0d1017;color:#fff;">
-    <input id="authPassword" type="password" placeholder="Mot de passe (6+ car.)" style="width:100%;margin-bottom:12px;padding:10px;border-radius:8px;border:1px solid #333;background:#0d1017;color:#fff;">
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button id="btnSignIn" type="button" style="flex:1;padding:10px;border-radius:8px;border:0;background:#22c55e;color:#000;font-weight:700;">Connexion</button>
-      <button id="btnSignUp" type="button" style="flex:1;padding:10px;border-radius:8px;border:1px solid #475569;background:transparent;color:#fff;">Créer un compte</button>
-    </div>
-    <button id="btnSignOut" type="button" style="display:none;width:100%;margin-top:8px;padding:9px;border-radius:8px;border:1px solid #ef4444;background:transparent;color:#fca5a5;">Se déconnecter</button>
-    <p id="authStatus" style="margin:10px 0 0;font-size:13px;color:#cbd5e1;"></p>
-    <button id="btnCloseAuth" type="button" style="margin-top:10px;width:100%;padding:8px;border-radius:8px;border:0;background:#1e293b;color:#fff;">Fermer</button>
-  </div>
-</div>
 
 <script>
-window.roxlabOpenAuth = function () {
-  const modal = document.getElementById("roxlabAuthModal");
-  if (modal) modal.style.display = "flex";
-};
-
 (function initRoxlabSupabase() {
-  const statusEl = document.getElementById("authStatus");
+  const statusEl = document.getElementById("gateStatus");
   const SUPABASE_URL = "https://yxokhfpckgajnyhoqdff.supabase.co";
   const SUPABASE_KEY = "sb_publishable_Jxo62cyMqXv8zFO0OdV2xg_EZbMJ5Ka";
 
@@ -1030,100 +1068,174 @@ window.roxlabOpenAuth = function () {
   async function roxlabPushCloud(payload) {
     const { data: { user } } = await sb.auth.getUser();
     if (!user) return;
+
     const { error } = await sb
       .from("roxlab_data")
-      .upsert({ user_id: user.id, payload, updated_at: new Date().toISOString() });
+      .upsert({
+        user_id: user.id,
+        payload,
+        updated_at: new Date().toISOString()
+      });
+
     if (error) console.error("Sync push error:", error);
   }
 
   async function roxlabPullCloud() {
     const { data: { user } } = await sb.auth.getUser();
     if (!user) return null;
+
     const { data, error } = await sb
       .from("roxlab_data")
       .select("payload")
       .eq("user_id", user.id)
       .maybeSingle();
+
     if (error) {
       console.error("Sync pull error:", error);
       return null;
     }
+
     return data?.payload ?? null;
   }
 
   function roxlabCollectLocalData() {
     const out = {};
+
     for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k && k.toLowerCase().includes("roxlab")) {
-        out[k] = localStorage.getItem(k);
+      const key = localStorage.key(i);
+
+      if (key && key.toLowerCase().includes("roxlab")) {
+        out[key] = localStorage.getItem(key);
       }
     }
+
     return out;
   }
 
   function roxlabApplyCloudData(payload) {
     if (!payload || typeof payload !== "object") return;
-    Object.entries(payload).forEach(([k, v]) => {
-      if (typeof v === "string") localStorage.setItem(k, v);
+
+    Object.entries(payload).forEach(([key, value]) => {
+      if (typeof value === "string") {
+        localStorage.setItem(key, value);
+      }
     });
   }
 
-  const closeBtn = document.getElementById("btnCloseAuth");
-  const signUpBtn = document.getElementById("btnSignUp");
-  const signInBtn = document.getElementById("btnSignIn");
-  const signOutBtn = document.getElementById("btnSignOut");
+  let authMode = "login";
 
-  if (closeBtn) {
-    closeBtn.onclick = () => {
-      document.getElementById("roxlabAuthModal").style.display = "none";
-    };
+  window.setAuthMode = (mode) => {
+    authMode = mode;
+
+    const isLogin = mode === "login";
+    const tabLogin = document.getElementById("tabLogin");
+    const tabSignup = document.getElementById("tabSignup");
+    const submitBtn = document.getElementById("gateSubmitBtn");
+
+    if (tabLogin && tabSignup) {
+      tabLogin.className = isLogin
+        ? "py-2 rounded-lg bg-yellow-400 text-zinc-950"
+        : "py-2 rounded-lg text-zinc-400";
+
+      tabSignup.className = !isLogin
+        ? "py-2 rounded-lg bg-yellow-400 text-zinc-950"
+        : "py-2 rounded-lg text-zinc-400";
+    }
+
+    if (submitBtn) {
+      submitBtn.textContent = isLogin ? "SE CONNECTER" : "CRÉER UN COMPTE";
+    }
+  };
+
+  function setGateLocked(locked, email = "") {
+    const gate = document.getElementById("roxlabAuthGate");
+    const actions = document.getElementById("gateConnectedActions");
+    const status = document.getElementById("gateStatus");
+
+    document.body.classList.toggle("auth-locked", locked);
+
+    if (gate) {
+      gate.style.display = locked ? "flex" : "none";
+    }
+
+    if (actions) {
+      actions.classList.toggle("hidden", locked);
+    }
+
+    if (status && email) {
+      status.textContent = "Connecté : " + email;
+    }
   }
 
-  if (signUpBtn) {
-    signUpBtn.onclick = async () => {
-      const status = document.getElementById("authStatus");
-      try {
-        await roxlabSignUp(authEmail.value.trim(), authPassword.value);
-        status.textContent = "Compte créé. Vérifie ta boîte mail si la confirmation est active.";
-      } catch (e) {
-        status.textContent = e.message;
-      }
-    };
-  }
+  window.roxlabOpenAuth = () => {
+    setGateLocked(true);
+  };
 
-  if (signInBtn) {
-    signInBtn.onclick = async () => {
-      const status = document.getElementById("authStatus");
+  document.body.classList.add("auth-locked");
+
+  sb.auth.getSession()
+    .then(({ data: { session } }) => {
+      setGateLocked(!session, session?.user?.email || "");
+    })
+    .catch((error) => {
+      if (statusEl) statusEl.textContent = error.message;
+    });
+
+  const gateForm = document.getElementById("authGateForm");
+
+  if (gateForm) {
+    gateForm.onsubmit = async (event) => {
+      event.preventDefault();
+
+      const email = document.getElementById("gateEmail").value.trim();
+      const password = document.getElementById("gatePassword").value;
+      const status = document.getElementById("gateStatus");
+
       try {
-        await roxlabSignIn(authEmail.value.trim(), authPassword.value);
-        document.getElementById("roxlabAuthModal").style.display = "none";
+        if (authMode === "signup") {
+          await roxlabSignUp(email, password);
+
+          if (status) {
+            status.textContent =
+              "Compte créé. Vérifie ta boîte mail si la confirmation est active.";
+          }
+
+          return;
+        }
+
+        await roxlabSignIn(email, password);
+
         const cloud = await roxlabPullCloud();
+
         if (cloud) {
           roxlabApplyCloudData(cloud);
           location.reload();
-        } else {
-          await roxlabPushCloud(roxlabCollectLocalData());
-          status.textContent = "Connecté et données locales poussées vers le cloud.";
+          return;
         }
-      } catch (e) {
-        status.textContent = e.message;
+
+        await roxlabPushCloud(roxlabCollectLocalData());
+        setGateLocked(false, email);
+      } catch (error) {
+        if (status) status.textContent = error.message;
       }
     };
   }
 
-  if (signOutBtn) {
-    signOutBtn.onclick = async () => {
+  const gateSignOut = document.getElementById("gateSignOutBtn");
+
+  if (gateSignOut) {
+    gateSignOut.onclick = async () => {
       await roxlabSignOut();
-      document.getElementById("authStatus").textContent = "Déconnecté.";
+      setGateLocked(true);
+
+      const status = document.getElementById("gateStatus");
+
+      if (status) status.textContent = "Déconnecté.";
     };
   }
 
   sb.auth.onAuthStateChange((_event, session) => {
-    if (signOutBtn) signOutBtn.style.display = session ? "block" : "none";
-    if (session?.user?.email && statusEl) {
-      statusEl.textContent = "Connecté : " + session.user.email;
-    }
+    setGateLocked(!session, session?.user?.email || "");
   });
 })();
 </script>
