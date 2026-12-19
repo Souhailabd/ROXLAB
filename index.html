@@ -1175,7 +1175,7 @@ saveProfileMeta();
 
   sb.auth.getSession()
     .then(({ data: { session } }) => {
-      setGateLocked(!session, session?.user?.email || "");
+      setGateLocked(true);
     })
     .catch((error) => {
       if (statusEl) statusEl.textContent = error.message;
@@ -1235,7 +1235,7 @@ saveProfileMeta();
   }
 
   sb.auth.onAuthStateChange((_event, session) => {
-    setGateLocked(!session, session?.user?.email || "");
+  setGateLocked(true);
   });
 })();
 </script>
