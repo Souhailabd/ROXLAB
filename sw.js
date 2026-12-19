@@ -1,4 +1,4 @@
-const CACHE_NAME = 'roxlab-v1';
+const CACHE_NAME = 'roxlab-v2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {

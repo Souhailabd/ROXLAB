@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#09090B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -971,6 +972,7 @@ renderRooms();
 renderFeed();
 saveProfileMeta();
 </script>
+<script> const SUPABASE_URL = "https://yxokhfpckgajnyhoqdff.supabase.co"; const SUPABASE_KEY = "sb_publishable_Jxo62cyMqXv8zFO0OdV2xg_EZbMJ5Ka"; const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); async function roxlabSignUp(email, password) { const { data, error } = await sb.auth.signUp({ email, password }); if (error) throw error; return data; } async function roxlabSignIn(email, password) { const { data, error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw error; await roxlabPullCloud(); return data; } async function roxlabSignOut() { await sb.auth.signOut(); } async function roxlabPushCloud(payload) { const { data: { user } } = await sb.auth.getUser(); if (!user) return; const { error } = await sb .from("roxlab_data") .upsert({ user_id: user.id, payload, updated_at: new Date().toISOString() }); if (error) console.error("Sync push error:", error); } async function roxlabPullCloud() { const { data: { user } } = await sb.auth.getUser(); if (!user) return null; const { data, error } = await sb .from("roxlab_data") .select("payload") .eq("user_id", user.id) .maybeSingle(); if (error) { console.error("Sync pull error:", error); return null; } return data?.payload ?? null; } </script>
 </body>
 </html>
 
