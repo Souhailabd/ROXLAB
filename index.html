@@ -103,7 +103,7 @@ body.auth-locked #roxlabAuthGate { display: flex; }
 S
 </div>
 </button>
-<button type="button" onclick="roxlabOpenAuth()" class="px-3 py-1.5 rounded-lg border border-slate-600 bg-slate-800 text-white text-xs font-bold shrink-0">
+<button id="headerAccountBtn" type="button" onclick="roxlabOpenAuth()" class="px-3 py-1.5 rounded-lg border border-slate-600 bg-slate-800 text-white text-xs font-bold shrink-0 max-w-[110px] truncate">
 Compte
 </button>
 </header>
@@ -269,6 +269,21 @@ S
 </div>
 <div class="grid grid-cols-2 gap-2.5 text-xs">
 <label class="space-y-1">
+<span class="text-zinc-400">Âge</span>
+<input id="profileAge" type="number" min="12" max="99" placeholder="—" oninput="saveProfileMeta()" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-2 outline-none focus:border-yellow-400" />
+</label>
+<label class="space-y-1">
+<span class="text-zinc-400">Sports pratiqués</span>
+<select id="profileSports" onchange="saveProfileMeta()" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-2 outline-none focus:border-yellow-400">
+<option value="">Non précisé</option>
+<option value="1">1 sport</option>
+<option value="2">2 sports</option>
+<option value="3">3 sports</option>
+<option value="4">4 sports</option>
+<option value="5+">5+ sports</option>
+</select>
+</label>
+<label class="space-y-1">
 <span class="text-zinc-400">Salle d'entraînement</span>
 <input id="profileGym" type="text" value="Basic-Fit" oninput="saveProfileMeta()" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-2 outline-none focus:border-yellow-400" />
 </label>
@@ -380,6 +395,23 @@ Inscription
 </button>
 </div>
 <form id="authGateForm" class="space-y-3 text-sm">
+<div id="signupExtraFields" class="hidden space-y-3">
+<input id="gateUsername" type="text" placeholder="Pseudo (Username)"
+class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-700 text-white placeholder:text-zinc-500 outline-none focus:border-yellow-400" />
+<div class="grid grid-cols-2 gap-2">
+<input id="gateAge" type="number" min="12" max="99" placeholder="Âge"
+class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-700 text-white placeholder:text-zinc-500 outline-none focus:border-yellow-400" />
+<select id="gateSportsCount"
+class="w-full px-3 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-700 text-white outline-none focus:border-yellow-400 text-xs">
+<option value="" disabled selected>Sports pratiqués</option>
+<option value="1">1 sport</option>
+<option value="2">2 sports</option>
+<option value="3">3 sports</option>
+<option value="4">4 sports</option>
+<option value="5+">5+ sports</option>
+</select>
+</div>
+</div>
 <input id="gateEmail" type="email" required autocomplete="email" placeholder="Email"
 class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-700 text-white placeholder:text-zinc-500 outline-none focus:border-yellow-400" />
 <input id="gatePassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Mot de passe (6+ car.)"
@@ -404,6 +436,8 @@ Se déconnecter
 </div>
 <script>
 // ---------- STATE ----------
+let roxlabCloudReady = false;
+let roxlabSyncTimer = null;
 const stations = [
 { key: 'run', label: 'Course (8 × 1 km)', unit: 'min/km', min: 3.5, max: 7.0, step: 0.1, val: 5.0, mult: 8, targetRatio: 0.50,
 tip: 'Travaille le "compromised running" : enchaîne 1 km à allure seuil juste après des fentes ou burpees pour habituer tes jambes à la fatigue.' },
@@ -496,6 +530,9 @@ return null;
 function safeStorageSet(key, value) {
 try {
 localStorage.setItem(key, JSON.stringify(value));
+if (roxlabCloudReady && typeof window.roxlabScheduleCloudPush === 'function') {
+window.roxlabScheduleCloudPush();
+}
 } catch (e) {
 console.warn('Erreur écriture localStorage', key, e);
 }
@@ -552,13 +589,21 @@ if (typeof saved[eq.id] === 'boolean') eq.checked = saved[eq.id];
 });
 }
 }
+function syncHeaderAccountLabel(name) {
+const btn = document.getElementById('headerAccountBtn');
+if (btn) btn.textContent = (name && name.trim()) ? name.trim() : 'Compte';
+}
 function saveProfileStorage() {
 const nameEl = document.getElementById('profileName');
+const ageEl = document.getElementById('profileAge');
+const sportsEl = document.getElementById('profileSports');
 const gymEl = document.getElementById('profileGym');
 const cityEl = document.getElementById('profileCity');
 const dateEl = document.getElementById('profileRaceDate');
 safeStorageSet(STORAGE_KEYS.PROFILE, {
 name: nameEl ? nameEl.value : '',
+age: ageEl ? ageEl.value : '',
+sportsCount: sportsEl ? sportsEl.value : '',
 gym: gymEl ? gymEl.value : '',
 city: cityEl ? cityEl.value : '',
 raceDate: dateEl ? dateEl.value : '',
@@ -571,6 +616,15 @@ if (saved && typeof saved === 'object') {
 if (typeof saved.name === 'string') {
 const el = document.getElementById('profileName');
 if (el) el.value = saved.name;
+syncHeaderAccountLabel(saved.name);
+}
+if (saved.age !== undefined) {
+const el = document.getElementById('profileAge');
+if (el) el.value = saved.age;
+}
+if (typeof saved.sportsCount === 'string') {
+const el = document.getElementById('profileSports');
+if (el) el.value = saved.sportsCount;
 }
 if (typeof saved.gym === 'string') {
 const el = document.getElementById('profileGym');
@@ -649,7 +703,7 @@ saveStationsStorage();
 recalc();
 }
 function recalc() {
-saveTargetStorage();
+if (roxlabCloudReady) saveTargetStorage();
 const targetSec = parseInt(document.getElementById('targetSelect').value, 10);
 let totalSec = 0;
 const gaps = stations.map(st => {
@@ -965,6 +1019,7 @@ reader.readAsDataURL(file);
 }
 function saveProfileMeta() {
 const name = document.getElementById('profileName').value || 'S';
+syncHeaderAccountLabel(name);
 if (!userAvatarData) {
 document.getElementById('headerAvatarWrap').textContent = name.charAt(0).toUpperCase();
 document.getElementById('profileAvatarWrap').textContent = name.charAt(0).toUpperCase();
@@ -974,7 +1029,7 @@ if (dateVal) {
 const days = Math.ceil((new Date(dateVal) - new Date()) / 86400000);
 document.getElementById('headerCountdown').textContent = days > 0 ? `Course dans J-${days}` : 'Jour de course !';
 }
-saveProfileStorage();
+if (roxlabCloudReady) saveProfileStorage();
 }
 // ---------- INIT ----------
 loadStationsStorage();
@@ -1005,6 +1060,26 @@ if (gate) gate.style.display = locked ? "flex" : "none";
 if (actions) actions.classList.toggle("hidden", locked);
 if (statusEl && email) statusEl.textContent = "Connecté : " + email;
 }
+function updateUserIdentity(user) {
+const meta = user?.user_metadata || {};
+const localProfile = JSON.parse(localStorage.getItem("roxlab_profile") || "{}");
+const pseudo = meta.username || localProfile.name || "";
+if (pseudo) {
+const nameEl = document.getElementById("profileName");
+if (nameEl) nameEl.value = pseudo;
+syncHeaderAccountLabel(pseudo);
+} else {
+syncHeaderAccountLabel("Compte");
+}
+if (meta.age) {
+const ageEl = document.getElementById("profileAge");
+if (ageEl && !ageEl.value) ageEl.value = meta.age;
+}
+if (meta.sportsCount) {
+const sportsEl = document.getElementById("profileSports");
+if (sportsEl && !sportsEl.value) sportsEl.value = meta.sportsCount;
+}
+}
 window.roxlabOpenAuth = () => setGateLocked(true);
 let authMode = "login";
 window.setAuthMode = (mode) => {
@@ -1013,20 +1088,27 @@ const isLogin = mode === "login";
 const tabLogin = document.getElementById("tabLogin");
 const tabSignup = document.getElementById("tabSignup");
 const submitBtn = document.getElementById("gateSubmitBtn");
+const extraFields = document.getElementById("signupExtraFields");
 if (tabLogin && tabSignup) {
 tabLogin.className = isLogin ? "py-2 rounded-lg bg-yellow-400 text-zinc-950" : "py-2 rounded-lg text-zinc-400";
 tabSignup.className = !isLogin ? "py-2 rounded-lg bg-yellow-400 text-zinc-950" : "py-2 rounded-lg text-zinc-400";
 }
+if (extraFields) extraFields.classList.toggle("hidden", isLogin);
 if (submitBtn) submitBtn.textContent = isLogin ? "SE CONNECTER" : "CRÉER UN COMPTE";
 };
 if (!window.supabase || typeof window.supabase.createClient !== "function") {
 console.error("SDK Supabase indisponible (CDN bloqué ou hors ligne).");
 if (statusEl) statusEl.textContent = "Erreur : SDK Supabase indisponible. Vérifie la connexion ou le CDN.";
+roxlabCloudReady = true;
 return;
 }
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-async function roxlabSignUp(email, password) {
-const { data, error } = await sb.auth.signUp({ email, password });
+async function roxlabSignUp(email, password, meta = {}) {
+const { data, error } = await sb.auth.signUp({
+email,
+password,
+options: { data: meta }
+});
 if (error) throw error;
 return data;
 }
@@ -1079,12 +1161,45 @@ Object.entries(payload).forEach(([key, value]) => {
 if (typeof value === "string") localStorage.setItem(key, value);
 });
 }
+window.roxlabScheduleCloudPush = () => {
+clearTimeout(roxlabSyncTimer);
+roxlabSyncTimer = setTimeout(() => {
+roxlabPushCloud(roxlabCollectLocalData());
+}, 800);
+};
+function hydrateFromCloud(cloud) {
+if (!cloud || typeof cloud !== "object" || Object.keys(cloud).length === 0) return false;
+roxlabApplyCloudData(cloud);
+loadStationsStorage();
+loadTargetStorage();
+loadChallengesStorage();
+loadEquipStorage();
+loadProfileStorage();
+loadFeedStorage();
+renderSliders();
+recalc();
+renderEquip();
+renderChallenges();
+renderFeed();
+return true;
+}
 sb.auth.getSession()
-.then(({ data: { session } }) => {
+.then(async ({ data: { session } }) => {
 setGateLocked(!session, session?.user?.email || "");
+updateUserIdentity(session?.user);
+if (session) {
+const cloud = await roxlabPullCloud();
+if (hydrateFromCloud(cloud)) {
+updateUserIdentity(session.user);
+} else {
+await roxlabPushCloud(roxlabCollectLocalData());
+}
+}
+roxlabCloudReady = true;
 })
 .catch((error) => {
 if (statusEl) statusEl.textContent = error.message;
+roxlabCloudReady = true;
 });
 const gateForm = document.getElementById("authGateForm");
 if (gateForm) {
@@ -1094,18 +1209,33 @@ const email = document.getElementById("gateEmail").value.trim();
 const password = document.getElementById("gatePassword").value;
 try {
 if (authMode === "signup") {
-await roxlabSignUp(email, password);
-if (statusEl) statusEl.textContent = "Compte créé. Vérifie ta boîte mail si la confirmation est active.";
+const username = document.getElementById("gateUsername").value.trim();
+const age = document.getElementById("gateAge").value.trim();
+const sportsCount = document.getElementById("gateSportsCount").value;
+if (!username) {
+if (statusEl) statusEl.textContent = "Merci de choisir un pseudo (Username).";
+return;
+}
+const existingProfile = JSON.parse(localStorage.getItem("roxlab_profile") || "{}");
+localStorage.setItem("roxlab_profile", JSON.stringify({
+...existingProfile,
+name: username,
+age,
+sportsCount
+}));
+await roxlabSignUp(email, password, { username, age, sportsCount });
+if (statusEl) statusEl.textContent = "Compte créé ! Vérifie ta boîte mail si la confirmation est active.";
 return;
 }
 await roxlabSignIn(email, password);
 const cloud = await roxlabPullCloud();
-if (cloud) {
-roxlabApplyCloudData(cloud);
+if (hydrateFromCloud(cloud)) {
+roxlabCloudReady = true;
 location.reload();
 return;
 }
 await roxlabPushCloud(roxlabCollectLocalData());
+roxlabCloudReady = true;
 setGateLocked(false, email);
 } catch (error) {
 if (statusEl) statusEl.textContent = error.message;
@@ -1117,11 +1247,13 @@ if (gateSignOut) {
 gateSignOut.onclick = async () => {
 await roxlabSignOut();
 setGateLocked(true);
+syncHeaderAccountLabel("Compte");
 if (statusEl) statusEl.textContent = "Déconnecté.";
 };
 }
 sb.auth.onAuthStateChange((_event, session) => {
 setGateLocked(!session, session?.user?.email || "");
+updateUserIdentity(session?.user);
 });
 })();
 </script>
