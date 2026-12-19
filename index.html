@@ -989,7 +989,27 @@ saveProfileMeta();
     <button id="btnCloseAuth" type="button" style="margin-top:10px;width:100%;padding:8px;border-radius:8px;border:0;background:#1e293b;color:#fff;">Fermer</button>
   </div>
 </div>
-<script> const SUPABASE_URL = "https://yxokhfpckgajnyhoqdff.supabase.co"; const SUPABASE_KEY = "sb_publishable_Jxo62cyMqXv8zFO0OdV2xg_EZbMJ5Ka"; const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); async function roxlabSignUp(email, password) { const { data, error } = await sb.auth.signUp({ email, password }); if (error) throw error; return data; } async function roxlabSignIn(email, password) { const { data, error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw error; await roxlabPullCloud(); return data; } async function roxlabSignOut() { await sb.auth.signOut(); } async function roxlabPushCloud(payload) { const { data: { user } } = await sb.auth.getUser(); if (!user) return; const { error } = await sb .from("roxlab_data") .upsert({ user_id: user.id, payload, updated_at: new Date().toISOString() }); if (error) console.error("Sync push error:", error); } async function roxlabPullCloud() { const { data: { user } } = await sb.auth.getUser(); if (!user) return null; const { data, error } = await sb .from("roxlab_data") .select("payload") .eq("user_id", user.id) .maybeSingle(); if (error) { console.error("Sync pull error:", error); return null; } return data?.payload ?? null; } 
+<script> 
+const SUPABASE_URL = "https://yxokhfpckgajnyhoqdff.supabase.co"; 
+const SUPABASE_KEY = "sb_publishable_Jxo62cyMqXv8zFO0OdV2xg_EZbMJ5Ka"; 
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); 
+async function roxlabSignUp(email, password) { 
+const { data, error } = await sb.auth.signUp({ email, password }); 
+if (error) throw error; return data; } 
+async function roxlabSignIn(email, password) { 
+const { data, error } = await sb.auth.signInWithPassword({ email, password }); 
+if (error) throw error; await roxlabPullCloud(); return data; } 
+async function roxlabSignOut() { await sb.auth.signOut(); } 
+async function roxlabPushCloud(payload) { 
+const { data: { user } } = await sb.auth.getUser(); 
+if (!user) return; 
+const { error } = await sb .from("roxlab_data") .upsert({ user_id: user.id, payload, updated_at: new Date().toISOString() }); 
+if (error) console.error("Sync push error:", error); } 
+async function roxlabPullCloud() { 
+const { data: { user } } = await sb.auth.getUser(); if (!user) return null; 
+const { data, error } = await sb .from("roxlab_data") .select("payload") .eq("user_id", user.id) .maybeSingle(); 
+if (error) { console.error("Sync pull error:", error); return null; } return data?.payload ?? null; } 
+
  function roxlabCollectLocalData() {
   const out = {};
   for (let i = 0; i < localStorage.length; i++) {
@@ -1055,9 +1075,6 @@ sb.auth.onAuthStateChange((_event, session) => {
   }
 });   
 </script>
-</body>
-</html>
-
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -1065,3 +1082,7 @@ sb.auth.onAuthStateChange((_event, session) => {
     });
   }
 </script>
+</body>
+
+</html>
+
