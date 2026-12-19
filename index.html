@@ -1097,6 +1097,7 @@ window.roxlabOpenAuth = function () {
       const status = document.getElementById("authStatus");
       try {
         await roxlabSignIn(authEmail.value.trim(), authPassword.value);
+        document.getElementById("roxlabAuthModal").style.display = "none";
         const cloud = await roxlabPullCloud();
         if (cloud) {
           roxlabApplyCloudData(cloud);
