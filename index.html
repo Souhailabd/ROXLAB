@@ -268,6 +268,9 @@ Publier
 <span id="smartFocusBadge" class="text-[10px] bg-red-500/15 border border-red-500/30 px-2 py-0.5 rounded-full text-red-300 font-semibold">Ciblé point faible</span>
 </div>
 <div id="workoutPlan" class="space-y-2.5 text-sm"></div>
+<button type="button" onclick="launchWorkoutInChrono()" class="w-full bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-display font-extrabold text-base tracking-wide py-2.5 rounded-xl transition">
+LANCER CETTE SÉANCE AU CHRONO
+</button>
 </div>
 </section>
 
@@ -1015,7 +1018,52 @@ renderWorkoutPlan();
 // ---------- CHRONO, PARCOURS ADAPTÉ, HISTORIQUE & GRAPHIQUE ----------
 let chronoTimer = null, chronoStart = 0, chronoElapsed = 0, splitIndex = 0, splits = [];
 
+function buildWorkoutSequence() {
+const has = id => equipItems.find(e => e.id === id)?.checked;
+const weakStation = stations.find(s => s.key === currentWeakKey) || stations[0];
+return [
+'Échauffement (8 min)',
+`Tour 1 — 400 m + ${has('ski') ? '500 m SkiErg' : '25 burpees'} + ${has('sled') ? '25 m Sled Push' : '40 m fentes lourdes'}`,
+`Tour 2 — 400 m + ${has('ski') ? '500 m SkiErg' : '25 burpees'} + ${has('sled') ? '25 m Sled Push' : '40 m fentes lourdes'}`,
+`Tour 3 — 400 m + ${has('ski') ? '500 m SkiErg' : '25 burpees'} + ${has('sled') ? '25 m Sled Push' : '40 m fentes lourdes'}`,
+`Endurance 1 — ${has('row') ? '500 m Rameur' : '300 m course'} + ${has('kb') ? '50 m Farmers' : '60 s planche'} + ${has('bag') ? '20 Lunges' : '20 Jumping Lunges'}`,
+`Endurance 2 — ${has('row') ? '500 m Rameur' : '300 m course'} + ${has('kb') ? '50 m Farmers' : '60 s planche'} + ${has('bag') ? '20 Lunges' : '20 Jumping Lunges'}`,
+`Finisher — ${weakStation.label.split(' (')[0]}`,
+'FINISH'
+];
+}
+
+function launchWorkoutInChrono() {
+if (chronoTimer) {
+if (!confirm('Un chrono est déjà en cours. Le remplacer par la séance du jour ?')) return;
+clearInterval(chronoTimer);
+chronoTimer = null;
+releaseWakeLock();
+}
+chronoElapsed = 0;
+splitIndex = 0;
+splits = [];
+chronoMode = 'workout';
+activeSequence = buildWorkoutSequence();
+document.getElementById('chronoDisplay').textContent = '00:00.0';
+document.getElementById('chronoStartBtn').textContent = 'DÉMARRER';
+document.getElementById('chronoCard').classList.remove('pulse-neon');
+document.getElementById('chronoPhaseLabel').textContent = 'Séance du jour prête';
+document.getElementById('chronoModeSummary').textContent = `Séance du jour (${activeSequence.length} étapes)`;
+document.getElementById('chronoNextStep').textContent = `Étape 1/${activeSequence.length} : ${activeSequence[0]}`;
+document.getElementById('chronoCompareBadge').textContent = '';
+document.getElementById('splitsList').innerHTML = '<p class="italic">Appuie sur Démarrer puis sur Split à chaque bloc terminé.</p>';
+document.getElementById('saveSimBtn').classList.add('hidden');
+document.getElementById('copySimBtn').classList.add('hidden');
+document.getElementById('publishFromChronoBtn').classList.add('hidden');
+switchTab('chrono');
+}
+
 function buildActiveSequence() {
+if (chronoMode === 'workout' && activeSequence.length > 0) {
+renderChronoStationGrid();
+return;
+}
 const has = id => equipItems.find(e => e.id === id)?.checked;
 const stationLabel = (meta) => {
 if (chronoMode === 'official') return meta.official;
@@ -1108,7 +1156,9 @@ document.getElementById('chronoDisplay').textContent = formatChronoMs(chronoElap
 }, 100);
 btn.textContent = 'PAUSE';
 card.classList.add('pulse-neon');
-document.getElementById('chronoPhaseLabel').textContent = chronoMode === 'adapted' ? 'Simulation Salle en cours' : 'Simulation en cours';
+document.getElementById('chronoPhaseLabel').textContent =
+chronoMode === 'workout' ? 'Séance du jour en cours'
+: (chronoMode === 'adapted' ? 'Simulation Salle en cours' : 'Simulation en cours');
 document.getElementById('saveSimBtn').classList.remove('hidden');
 document.getElementById('copySimBtn').classList.remove('hidden');
 document.getElementById('publishFromChronoBtn').classList.remove('hidden');
@@ -1145,7 +1195,8 @@ document.getElementById('splitsList').innerHTML = splits.slice().reverse().map(s
 `).join('');
 }
 function copyCurrentSummary() {
-const lines = [`ROXLAB Simulation (${chronoMode === 'adapted' ? 'Salle' : 'Officiel'}) — ${formatChronoMs(chronoElapsed).split('.')[0]} (${splits.length} splits)`];
+const modeLabel = chronoMode === 'workout' ? 'Séance du jour' : (chronoMode === 'adapted' ? 'Salle' : 'Officiel');
+const lines = [`ROXLAB (${modeLabel}) — ${formatChronoMs(chronoElapsed).split('.')[0]} (${splits.length} splits)`];
 splits.forEach(sp => lines.push(`• ${sp.step}: ${formatChronoMs(sp.lapMs)}`));
 navigator.clipboard?.writeText(lines.join('\n')).then(() => {
 const btn = document.getElementById('copySimBtn');
@@ -1166,7 +1217,7 @@ simHistory = simHistory.slice(0, 15);
 safeStorageSet(STORAGE_KEYS.SIMS, simHistory);
 bumpStreak();
 renderSimHistory();
-if (typeof window.roxlabSubmitLeaderboard === 'function') {
+if ((chronoMode === 'official' || chronoMode === 'adapted') && typeof window.roxlabSubmitLeaderboard === 'function') {
 window.roxlabSubmitLeaderboard({
 author_name: document.getElementById('profileName').value || 'Athlète',
 author_rank: document.getElementById('headerRank').textContent,
@@ -1219,7 +1270,7 @@ deltaHtml = d <= 0
 ? `<span class="text-emerald-400 font-bold">${d}s</span>`
 : `<span class="text-red-400 font-bold">+${d}s</span>`;
 }
-const modeTag = s.mode === 'adapted' ? 'Salle' : 'Officiel';
+const modeTag = s.mode === 'workout' ? 'Séance' : (s.mode === 'adapted' ? 'Salle' : 'Officiel');
 return `
 <div class="flex items-center justify-between bg-zinc-900/75 border border-zinc-800 rounded-xl px-3 py-2">
 <div>
@@ -1234,6 +1285,8 @@ function resetChrono() {
 if (chronoTimer) clearInterval(chronoTimer);
 releaseWakeLock();
 chronoTimer = null; chronoElapsed = 0; splitIndex = 0; splits = [];
+if (chronoMode === 'workout') chronoMode = 'official';
+activeSequence = [];
 buildActiveSequence();
 document.getElementById('chronoDisplay').textContent = '00:00.0';
 document.getElementById('chronoStartBtn').textContent = 'DÉMARRER';
@@ -1534,8 +1587,9 @@ const m = document.getElementById('workoutModal');
 m.classList.remove('hidden'); m.classList.add('flex');
 }
 function openWorkoutModalFromChrono() {
+const modeLabel = chronoMode === 'workout' ? 'Séance du jour' : (chronoMode === 'adapted' ? 'Salle' : 'Officiel');
 document.getElementById('wTime').value = formatChronoMs(chronoElapsed).split('.')[0];
-document.getElementById('wSummary').value = `${splits.length} étapes validées (${chronoMode === 'adapted' ? 'Salle' : 'Officiel'})`;
+document.getElementById('wSummary').value = `${splits.length} étapes validées (${modeLabel})`;
 openWorkoutModal();
 }
 function closeWorkoutModal() {
