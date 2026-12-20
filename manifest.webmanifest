@@ -1,12 +1,14 @@
 {
-  "name": "ROXLAB",
-  "short_name": "ROXLAB",
-  "start_url": "./index.html",
+  "name": "IRONROX",
+  "short_name": "IRONROX",
+  "description": "Ton application Hyrox : chrono, séances et classement.",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#09090B",
   "theme_color": "#09090B",
+  "orientation": "portrait",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }

@@ -2,12 +2,14 @@
 <html lang="fr">
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>ROXLAB — Prépa Hyrox</title>
+<title>IRONROX — Prépa Hyrox</title>
 <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#09090B">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IRONROX">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -103,7 +105,7 @@ color: #FACC15;
 <header class="sticky top-0 z-30 glass border-x-0 border-t-0 px-4 py-3 flex items-center justify-between gap-2">
 <div>
 <div class="font-display font-black text-2xl tracking-wider leading-none flex items-center gap-1.5">
-<span class="text-yellow-400">ROX</span><span>LAB</span>
+<span class="text-yellow-400">IRON</span><span>ROX</span>
 <span id="streakBadge" class="text-[10px] font-sans font-bold px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 border border-orange-400/30">🔥 0 sem</span>
 </div>
 <div id="headerCountdown" class="text-[11px] text-zinc-400 mt-0.5">Prépa Hyrox</div>
@@ -367,7 +369,7 @@ class="w-full bg-zinc-900/90 border border-zinc-700/80 rounded-xl px-3 py-1.5 te
 Envoyer
 </button>
 </form>
-<p id="chatSyncStatus" class="text-[10px] text-center text-zinc-500">Connecté à la communauté ROXLAB (Supabase Realtime)</p>
+<p id="chatSyncStatus" class="text-[10px] text-center text-zinc-500">Connecté à la communauté IRONROX (Supabase Realtime)</p>
 </section>
 
 <!-- TAB 7: PROFIL & CONSEILS -->
@@ -457,13 +459,62 @@ S
 </nav>
 </div>
 
+<!-- BANDEAU & GUIDE INSTALLATION PWA -->
+<div id="roxlab-install-banner" style="display:none;position:fixed;left:12px;right:12px;bottom:76px;z-index:9996;max-width:440px;margin:0 auto;padding:12px 14px;border-radius:16px;background:rgba(18,18,21,.96);border:1px solid rgba(250,204,21,.4);color:#f5f5f7;box-shadow:0 12px 30px rgba(0,0,0,.55);align-items:center;justify-content:space-between;gap:12px;">
+  <div style="min-width:0;">
+    <div style="font-size:13px;font-weight:700;color:#FACC15;">Installer IRONROX</div>
+    <div style="font-size:11px;color:#a1a1aa;">Plein écran sur ton téléphone comme une app</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+    <button id="roxlab-open-install" type="button" style="padding:7px 13px;border-radius:999px;border:0;background:#FACC15;color:#09090B;font-size:12px;font-weight:800;cursor:pointer;">
+      Installer
+    </button>
+    <button id="roxlab-dismiss-banner" type="button" aria-label="Fermer" style="background:none;border:0;color:#71717a;font-size:18px;cursor:pointer;padding:2px 6px;">
+      ✕
+    </button>
+  </div>
+</div>
+
+<div id="roxlab-install-modal" style="display:none;position:fixed;inset:0;z-index:10004;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:16px;">
+  <div style="width:100%;max-width:420px;background:#121215;color:#f5f5f7;border:1px solid rgba(250,204,21,.35);border-radius:20px;padding:20px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;">
+      <h3 class="font-display" style="margin:0;font-size:22px;font-weight:900;color:#FACC15;letter-spacing:.03em;">TRANSFORMER IRONROX EN APP</h3>
+      <button id="roxlab-close-modal" type="button" aria-label="Fermer" style="background:none;border:0;color:#a1a1aa;font-size:20px;cursor:pointer;">✕</button>
+    </div>
+
+    <p id="roxlab-install-hint" style="margin:0 0 14px;color:#b4b4bc;font-size:13px;line-height:1.45;">
+      Ajoute IRONROX sur ton écran d'accueil pour l'ouvrir en plein écran, sans barre de navigateur.
+    </p>
+
+    <button id="roxlab-native-install" type="button" style="display:none;width:100%;padding:12px;border-radius:12px;border:0;background:#FACC15;color:#09090B;font-size:14px;font-weight:800;cursor:pointer;margin-bottom:14px;">
+      Installer maintenant en 1 clic
+    </button>
+
+    <div style="font-size:12px;line-height:1.55;color:#d4d4d8;display:grid;gap:8px;">
+      <div style="padding:10px 12px;border-radius:12px;background:#1a1a1f;border:1px solid #27272c;">
+        <strong style="color:#fff;">iPhone / iPad (Safari) :</strong><br>
+1. Appuie sur <strong>Partager</strong> (carré + flèche).<br>
+2. Choisis <strong>Sur l'écran d'accueil</strong> → <strong>Ajouter</strong>.
+      </div>
+      <div style="padding:10px 12px;border-radius:12px;background:#1a1a1f;border:1px solid #27272c;">
+        <strong style="color:#fff;">Android (Chrome) :</strong><br>
+        Menu <strong>⋮</strong> → <strong>Installer l'application</strong> (ou <em>Ajouter à l'écran d'accueil</em>).
+      </div>
+      <div style="padding:10px 12px;border-radius:12px;background:#1a1a1f;border:1px solid #27272c;">
+        <strong style="color:#fff;">PC / Mac (Chrome ou Edge) :</strong><br>
+        Icône d'installation dans la barre d'adresse → <strong>Installer</strong>.
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL PROFIL MEMBRE -->
 <div id="memberModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4" onclick="if(event.target===this) closeMemberModal()">
 <div class="glass rounded-2xl w-full max-w-xs p-5 border border-yellow-400/30 text-center space-y-2">
 <div id="memberModalAvatar" class="w-14 h-14 mx-auto rounded-full bg-zinc-800 border-2 border-yellow-400 flex items-center justify-center font-display font-black text-2xl text-yellow-400">A</div>
 <div id="memberModalName" class="font-display font-black text-2xl text-white">Athlète</div>
 <div id="memberModalRank" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-yellow-400/15 text-yellow-400 border border-yellow-400/30">HYBRIDE</div>
-<p id="memberModalMeta" class="text-xs text-zinc-400 pt-1">Membre de la communauté ROXLAB</p>
+<p id="memberModalMeta" class="text-xs text-zinc-400 pt-1">Membre de la communauté IRONROX</p>
 <button onclick="closeMemberModal()" class="w-full mt-2 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold">Fermer</button>
 </div>
 </div>
@@ -523,14 +574,14 @@ PUBLIER DANS LE FIL
 <div class="relative rounded-3xl overflow-hidden border border-yellow-400/25 shadow-2xl bg-gradient-to-br from-zinc-900 via-zinc-950 to-black">
 <img
 src="./hero-hyrox.jpg"
-alt="Duo homme et femme en entraînement Hyrox ROXLAB"
+alt="Duo homme et femme en entraînement Hyrox IRONROX"
 class="w-full h-48 object-cover object-top opacity-65"
 onerror="this.style.display='none'"
 />
 <div class="absolute inset-0 bg-gradient-to-t from-[#09090B] via-[#09090B]/60 to-transparent"></div>
 <div class="relative p-5 pt-20 space-y-1.5">
 <div class="font-display font-black text-4xl tracking-wider leading-none">
-<span class="text-yellow-400">ROX</span><span class="text-white">LAB</span>
+<span class="text-yellow-400">IRON</span><span class="text-white">ROX</span>
 </div>
 <p class="text-xs text-zinc-200 leading-relaxed">
 Prépare ton Hyrox plus intelligemment : estime ton temps cible, génère ta séance selon le matériel de ta salle et chronomètre tes 17 étapes.
@@ -643,7 +694,7 @@ Mot de passe oublié ?
 <div id="gateConnectedActions" class="hidden space-y-2 pt-1 border-t border-white/10">
 <button type="button" onclick="document.body.classList.remove('auth-locked','guest-mode'); document.getElementById('roxlabAuthGate').style.display='none';"
 class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold">
-Continuer vers ROXLAB
+Continuer vers IRONROX
 </button>
 <button id="gateSignOutBtn" type="button"
 class="w-full py-2 rounded-xl border border-red-500/40 text-red-300 text-xs font-semibold">
@@ -703,7 +754,7 @@ DÉMARRER
 <div class="glass rounded-3xl w-full max-w-xs p-5 border border-yellow-400/35 text-center space-y-3">
 <div class="w-12 h-12 mx-auto rounded-2xl bg-yellow-400/15 border border-yellow-400/40 flex items-center justify-center text-2xl">🔒</div>
 <h3 class="font-display font-black text-2xl text-white">COMPTE GRATUIT</h3>
-<p id="authPromptText" class="text-xs text-zinc-300 leading-relaxed">Crée ton compte ROXLAB gratuit pour débloquer cette fonctionnalité.</p>
+<p id="authPromptText" class="text-xs text-zinc-300 leading-relaxed">Crée ton compte IRONROX gratuit pour débloquer cette fonctionnalité.</p>
 <button type="button" onclick="confirmOpenAuth()" class="w-full py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-display font-extrabold text-base tracking-wide">
 SE CONNECTER / S'INSCRIRE
 </button>
@@ -793,10 +844,83 @@ const chronoStationsMeta = [
 { id: 'wb', label: 'Wall Balls', official: 'Wall Balls (100 reps)', alt: 'Thrusters / Wall Balls (adapté)' }
 ];
 
+// ---------- GUIDE INSTALLATION PWA ----------
+(function initRoxlabInstallGuide() {
+  const isStandalone =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+
+  if (isStandalone) return;
+
+  const banner = document.getElementById('roxlab-install-banner');
+  const openBtn = document.getElementById('roxlab-open-install');
+  const dismissBtn = document.getElementById('roxlab-dismiss-banner');
+  const modal = document.getElementById('roxlab-install-modal');
+  const closeBtn = document.getElementById('roxlab-close-modal');
+  const nativeBtn = document.getElementById('roxlab-native-install');
+  const hint = document.getElementById('roxlab-install-hint');
+
+  if (!banner || !openBtn || !dismissBtn || !modal || !closeBtn || !nativeBtn || !hint) return;
+
+  let deferredPrompt = null;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const dismissed = localStorage.getItem('roxlab_install_dismissed') === '1';
+
+  if (isIOS) {
+    hint.textContent = "Sur iPhone/iPad, Safari ne lance pas l'installation auto : suis les étapes ci-dessous.";
+  }
+
+  if (!dismissed) {
+    setTimeout(() => {
+      banner.style.display = 'flex';
+    }, 3000);
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    nativeBtn.style.display = 'block';
+    hint.textContent = 'Ton navigateur supporte l’installation directe en un clic.';
+    if (!dismissed) banner.style.display = 'flex';
+  });
+
+  nativeBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    nativeBtn.style.display = 'none';
+    modal.style.display = 'none';
+    banner.style.display = 'none';
+  });
+
+  openBtn.addEventListener('click', () => {
+    modal.style.display = 'flex';
+  });
+
+  closeBtn.addEventListener('click', () => {
+    modal.style.display = 'none';
+  });
+
+  dismissBtn.addEventListener('click', () => {
+    banner.style.display = 'none';
+    localStorage.setItem('roxlab_install_dismissed', '1');
+  });
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) modal.style.display = 'none';
+  });
+
+  window.addEventListener('appinstalled', () => {
+    modal.style.display = 'none';
+    banner.style.display = 'none';
+  });
+})();
+
 // ---------- MODALES INVITÉ, FIN & CHAT ----------
 function openAuthPromptModal(reason) {
 const el = document.getElementById('authPromptText');
-if (el) el.textContent = `${reason} nécessite un compte ROXLAB gratuit pour synchroniser et sauvegarder tes données.`;
+if (el) el.textContent = `${reason} nécessite un compte IRONROX gratuit pour synchroniser et sauvegarder tes données.`;
 const m = document.getElementById('authPromptModal');
 if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
 }
@@ -923,9 +1047,9 @@ ctx.fillRect(0, 0, canvas.width, canvas.height);
 ctx.textAlign = 'center';
 ctx.font = '900 110px "Barlow Condensed", sans-serif';
 ctx.fillStyle = '#FACC15';
-ctx.fillText('ROX', 440, 240);
+ctx.fillText('IRON', 430, 240);
 ctx.fillStyle = '#FFFFFF';
-ctx.fillText('LAB', 640, 240);
+ctx.fillText('ROX', 650, 240);
 
 const modeLabel = chronoMode === 'workout' ? 'SÉANCE DU JOUR' : (chronoMode === 'adapted' ? 'SIMULATION SALLE' : 'SIMULATION OFFICIELLE');
 ctx.font = '700 36px "Inter", sans-serif';
@@ -965,7 +1089,7 @@ ctx.font = '500 32px "Inter", sans-serif';
 ctx.fillText('roxlab-hyrox.fr', 540, 1810);
 
 const link = document.createElement('a');
-link.download = `ROXLAB-${Date.now()}.png`;
+link.download = `IRONROX-${Date.now()}.png`;
 link.href = canvas.toDataURL('image/png');
 link.click();
 }
@@ -1737,7 +1861,7 @@ speakStep(nextStepLabel);
 }
 function copyCurrentSummary() {
 const modeLabel = chronoMode === 'workout' ? 'Séance du jour' : (chronoMode === 'adapted' ? 'Salle' : 'Officiel');
-const lines = [`ROXLAB (${modeLabel}) — ${formatChronoMs(chronoElapsed).split('.')[0]} (${splits.length} splits)`];
+const lines = [`IRONROX (${modeLabel}) — ${formatChronoMs(chronoElapsed).split('.')[0]} (${splits.length} splits)`];
 splits.forEach(sp => lines.push(`• ${sp.step}: ${formatChronoMs(sp.lapMs)}`));
 navigator.clipboard?.writeText(lines.join('\n')).then(() => {
 const btn = document.getElementById('copySimBtn');
@@ -1989,7 +2113,7 @@ const city = document.getElementById('profileCity').value || '';
 const sports = userSportsList.length ? ` • ${userSportsList.join(', ')}` : '';
 document.getElementById('memberModalMeta').textContent = `${gym}${city ? ' • ' + city : ''}${sports}`;
 } else {
-document.getElementById('memberModalMeta').textContent = 'Membre de la communauté ROXLAB';
+document.getElementById('memberModalMeta').textContent = 'Membre de la communauté IRONROX';
 }
 const m = document.getElementById('memberModal');
 m.classList.remove('hidden'); m.classList.add('flex');
