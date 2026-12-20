@@ -168,7 +168,6 @@ stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="70" class="tran
 
 <!-- TAB 2: CHRONO -->
 <section id="tab-chrono" class="tab-panel space-y-4">
-<!-- PRÉPARATION DU PARCOURS AVANT DÉPART -->
 <div class="glass rounded-2xl p-3.5 space-y-2.5">
 <div class="flex items-center justify-between gap-2">
 <div>
@@ -222,7 +221,6 @@ Publier
 </div>
 </div>
 
-<!-- PROGRAMME DU PARCOURS (BLOCS RESTANTS) -->
 <div class="glass rounded-2xl p-4 space-y-2">
 <div class="flex items-center justify-between">
 <h3 class="font-display font-bold text-lg tracking-wide text-yellow-400">PROGRAMME DU PARCOURS</h3>
@@ -264,7 +262,6 @@ Publier
 </div>
 </div>
 
-<!-- COMPTEUR RAPIDE TOURS / REPS -->
 <div class="glass rounded-2xl p-3.5 flex items-center justify-between gap-2">
 <div>
 <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Compteur tours / reps</div>
@@ -300,7 +297,7 @@ LANCER CETTE SÉANCE AU CHRONO
 <div class="glass rounded-2xl p-4">
 <div class="flex items-center justify-between mb-3">
 <h2 class="font-display font-bold text-xl tracking-wide">CHARGES OFFICIELLES</h2>
-<select id="catSelect" onchange="renderCharges()" class="bg-zinc-900 border border-zinc-700 rounded-lg text-xs px-2.5 py-1.5 text-yellow-400 font-semibold outline-none">
+<select id="catSelect" onchange="renderCharges(); renderChronoQueue(); syncFullscreenUI();" class="bg-zinc-900 border border-zinc-700 rounded-lg text-xs px-2.5 py-1.5 text-yellow-400 font-semibold outline-none">
 <option value="open_h">Open Homme</option>
 <option value="pro_h">Pro Homme</option>
 <option value="open_f">Open Femme</option>
@@ -337,7 +334,6 @@ LANCER CETTE SÉANCE AU CHRONO
 <h3 class="font-display font-bold text-lg tracking-wide mb-2">DÉFIS POUR DEVENIR PRO</h3>
 <div id="challengesList" class="space-y-2"></div>
 </div>
-<!-- CLASSEMENT PUBLIC DES CHRONOS -->
 <div class="glass rounded-2xl p-4 space-y-3">
 <div class="flex items-center justify-between gap-2">
 <h3 class="font-display font-bold text-lg tracking-wide text-yellow-400">CLASSEMENT CHRONOS</h3>
@@ -520,19 +516,19 @@ PUBLIER DANS LE FIL
 </div>
 </div>
 
-<!-- PAGE D'ACCUEIL : PRÉSENTATION + TEST CHRONO + CONNEXION / INSCRIPTION -->
+<!-- PAGE D'ACCUEIL -->
 <div id="roxlabAuthGate">
 <div class="w-full max-w-md space-y-4 my-auto">
 
-<!-- HERO AVEC PHOTO HYROX LOCALE -->
-<div class="relative rounded-3xl overflow-hidden border border-yellow-400/25 shadow-2xl">
+<div class="relative rounded-3xl overflow-hidden border border-yellow-400/25 shadow-2xl bg-gradient-to-br from-zinc-900 via-zinc-950 to-black">
 <img
 src="./hero-hyrox.jpg"
 alt="Duo homme et femme en entraînement Hyrox ROXLAB"
 class="w-full h-48 object-cover object-top opacity-65"
+onerror="this.style.display='none'"
 />
 <div class="absolute inset-0 bg-gradient-to-t from-[#09090B] via-[#09090B]/60 to-transparent"></div>
-<div class="absolute bottom-0 left-0 right-0 p-5 space-y-1.5">
+<div class="relative p-5 pt-20 space-y-1.5">
 <div class="font-display font-black text-4xl tracking-wider leading-none">
 <span class="text-yellow-400">ROX</span><span class="text-white">LAB</span>
 </div>
@@ -542,7 +538,6 @@ Prépare ton Hyrox plus intelligemment : estime ton temps cible, génère ta sé
 </div>
 </div>
 
-<!-- CE QUE FAIT L'APP (3 CARTES RAPIDES) -->
 <div class="grid grid-cols-3 gap-2 text-center">
 <div class="glass rounded-2xl p-2.5 space-y-1">
 <div class="text-lg">🎯</div>
@@ -561,7 +556,6 @@ Prépare ton Hyrox plus intelligemment : estime ton temps cible, génère ta sé
 </div>
 </div>
 
-<!-- BOUTON TESTER LE CHRONO SANS COMPTE -->
 <button
 type="button"
 onclick="enterGuestChronoMode()"
@@ -573,7 +567,14 @@ class="w-full py-3.5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-zinc-950
 Sans inscription • Crée un compte pour sauvegarder et tout débloquer
 </p>
 
-<!-- CARTE CONNEXION / INSCRIPTION -->
+<div id="landingLeaderboardWrap" class="hidden glass rounded-2xl p-3 space-y-1.5 border border-white/10">
+<div class="flex items-center justify-between text-[11px]">
+<span class="font-display font-bold tracking-wide text-yellow-400">TOP 5 COMMUNAUTÉ</span>
+<span class="text-zinc-500">Mode Officiel</span>
+</div>
+<div id="landingLeaderboardList" class="space-y-1 text-[11px]"></div>
+</div>
+
 <div class="glass w-full rounded-3xl p-5 border border-yellow-400/20 space-y-4 shadow-2xl">
 <div class="grid grid-cols-2 gap-1.5 bg-zinc-900/90 p-1 rounded-xl border border-zinc-800 text-xs font-bold">
 <button id="tabLogin" type="button" onclick="setAuthMode('login')" class="py-2 rounded-lg bg-yellow-400 text-zinc-950">
@@ -653,7 +654,7 @@ Se déconnecter
 </div>
 </div>
 
-<!-- CHRONO PLEIN ÉCRAN (MODE SALLE) -->
+<!-- CHRONO PLEIN ÉCRAN -->
 <div id="chronoFullscreen" class="hidden fixed inset-0 z-[9998] bg-[#09090B] flex flex-col justify-between p-5 select-none">
 <div class="flex items-center justify-between gap-2">
 <span id="fsStepCounter" class="text-xs font-bold uppercase tracking-widest text-yellow-400">Étape 1 / 17</span>
@@ -697,6 +698,44 @@ DÉMARRER
 </div>
 </div>
 
+<!-- MODALE INVITATION COMPTE -->
+<div id="authPromptModal" class="hidden fixed inset-0 z-[10001] bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="if(event.target===this) closeAuthPromptModal()">
+<div class="glass rounded-3xl w-full max-w-xs p-5 border border-yellow-400/35 text-center space-y-3">
+<div class="w-12 h-12 mx-auto rounded-2xl bg-yellow-400/15 border border-yellow-400/40 flex items-center justify-center text-2xl">🔒</div>
+<h3 class="font-display font-black text-2xl text-white">COMPTE GRATUIT</h3>
+<p id="authPromptText" class="text-xs text-zinc-300 leading-relaxed">Crée ton compte ROXLAB gratuit pour débloquer cette fonctionnalité.</p>
+<button type="button" onclick="confirmOpenAuth()" class="w-full py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-display font-extrabold text-base tracking-wide">
+SE CONNECTER / S'INSCRIRE
+</button>
+<button type="button" onclick="closeAuthPromptModal()" class="w-full py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-zinc-300 font-semibold">
+Continuer le chrono
+</button>
+</div>
+</div>
+
+<!-- MODALE RÉCAPITULATIF DE FIN -->
+<div id="finishModal" class="hidden fixed inset-0 z-[10002] bg-black/85 backdrop-blur-sm items-center justify-center p-4" onclick="if(event.target===this) closeFinishModal()">
+<div class="glass rounded-3xl w-full max-w-sm p-5 border border-yellow-400/40 space-y-4 text-center">
+<div>
+<div class="text-[11px] uppercase tracking-widest text-yellow-400 font-bold">Simulation terminée</div>
+<div id="finishTotalTime" class="font-display font-black text-6xl text-white tabular-nums mt-1">00:00</div>
+<div id="finishModeBadge" class="inline-block mt-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-yellow-400/15 text-yellow-400 border border-yellow-400/30">OFFICIEL</div>
+</div>
+<div id="finishStatsGrid" class="grid grid-cols-2 gap-2 text-xs"></div>
+<div class="space-y-2">
+<button type="button" onclick="generateStoryCard()" class="w-full py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-display font-extrabold text-base tracking-wide">
+📸 GÉNÉRER MA STORY (IG / TIKTOK)
+</button>
+<div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
+<button type="button" onclick="saveCurrentSimulation(); closeFinishModal();" class="py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">Sauvegarder</button>
+<button type="button" onclick="copyCurrentSummary()" class="py-2 rounded-xl bg-zinc-800 text-sky-300 border border-zinc-700">Copier</button>
+<button type="button" onclick="closeFinishModal(); openWorkoutModalFromChrono();" class="py-2 rounded-xl bg-zinc-800 text-yellow-400 border border-zinc-700">Publier</button>
+</div>
+<button type="button" onclick="closeFinishModal()" class="text-[11px] text-zinc-400 hover:text-white underline pt-1">Fermer</button>
+</div>
+</div>
+</div>
+
 <script>
 // ---------- STATE ----------
 let roxlabCloudReady = false;
@@ -712,6 +751,8 @@ let chronoMode = 'official';
 let activeSequence = [];
 let voiceCoachEnabled = true;
 
+const ACTIVE_CHRONO_KEY = 'roxlab_active_chrono';
+
 const chronoStationsMeta = [
 { id: 'ski', label: 'SkiErg', official: 'SkiErg (1000 m)', alt: 'Burpees / SkiErg (adapté)' },
 { id: 'sled', label: 'Sled Push', official: 'Sled Push (50 m)', alt: 'Fentes lourdes / Sled Push (adapté)' },
@@ -722,7 +763,25 @@ const chronoStationsMeta = [
 { id: 'wb', label: 'Wall Balls', official: 'Wall Balls (100 reps)', alt: 'Thrusters / Wall Balls (adapté)' }
 ];
 
-// ---------- MODE INVITÉ (CHRONO UNIQUEMENT) ----------
+// ---------- MODALES INVITÉ & FIN ----------
+function openAuthPromptModal(reason) {
+const el = document.getElementById('authPromptText');
+if (el) el.textContent = `${reason} nécessite un compte ROXLAB gratuit pour synchroniser et sauvegarder tes données.`;
+const m = document.getElementById('authPromptModal');
+if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+}
+function closeAuthPromptModal() {
+const m = document.getElementById('authPromptModal');
+if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+}
+function confirmOpenAuth() {
+closeAuthPromptModal();
+document.body.classList.add('auth-locked');
+const gate = document.getElementById('roxlabAuthGate');
+if (gate) gate.style.display = 'flex';
+if (typeof setAuthMode === 'function') setAuthMode('signup');
+}
+
 function enterGuestChronoMode() {
 isGuestMode = true;
 document.body.classList.remove('auth-locked');
@@ -736,16 +795,105 @@ switchTab('chrono');
 
 function requireAccount(reason = "Cette fonctionnalité") {
 if (!isGuestMode) return true;
-const go = confirm(`${reason} nécessite un compte ROXLAB gratuit.\n\nVeux-tu te connecter ou t'inscrire ?`);
-if (go) {
-document.body.classList.add('auth-locked');
-const gate = document.getElementById('roxlabAuthGate');
-if (gate) gate.style.display = 'flex';
-const statusEl = document.getElementById('gateStatus');
-if (statusEl) statusEl.textContent = `Connecte-toi ou inscris-toi pour : ${reason}`;
-setAuthMode('signup');
-}
+openAuthPromptModal(reason);
 return false;
+}
+
+function openFinishModal() {
+const m = document.getElementById('finishModal');
+if (!m) return;
+const totalEl = document.getElementById('finishTotalTime');
+const modeEl = document.getElementById('finishModeBadge');
+const statsEl = document.getElementById('finishStatsGrid');
+if (totalEl) totalEl.textContent = formatChronoMs(chronoElapsed).split('.')[0];
+const modeLabel = chronoMode === 'workout' ? 'SÉANCE DU JOUR' : (chronoMode === 'adapted' ? 'SALLE / ADAPTÉ' : 'OFFICIEL');
+if (modeEl) modeEl.textContent = modeLabel;
+if (statsEl && splits.length) {
+const sorted = splits.slice().sort((a, b) => a.lapMs - b.lapMs);
+const fastest = sorted[0];
+const slowest = sorted[sorted.length - 1];
+statsEl.innerHTML = `
+<div class="bg-zinc-900/80 border border-zinc-800 rounded-xl p-2.5">
+<div class="text-[10px] text-zinc-400">Plus rapide</div>
+<div class="font-bold text-emerald-400 truncate">${escapeHtml(fastest.step.split(' (')[0])}</div>
+<div class="text-[11px] text-white tabular-nums">${formatChronoMs(fastest.lapMs)}</div>
+</div>
+<div class="bg-zinc-900/80 border border-zinc-800 rounded-xl p-2.5">
+<div class="text-[10px] text-zinc-400">Plus lent</div>
+<div class="font-bold text-red-400 truncate">${escapeHtml(slowest.step.split(' (')[0])}</div>
+<div class="text-[11px] text-white tabular-nums">${formatChronoMs(slowest.lapMs)}</div>
+</div>`;
+}
+m.classList.remove('hidden');
+m.classList.add('flex');
+}
+function closeFinishModal() {
+const m = document.getElementById('finishModal');
+if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+}
+
+function generateStoryCard() {
+const canvas = document.createElement('canvas');
+canvas.width = 1080;
+canvas.height = 1920;
+const ctx = canvas.getContext('2d');
+
+ctx.fillStyle = '#09090B';
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+const grad = ctx.createRadialGradient(540, 420, 80, 540, 420, 900);
+grad.addColorStop(0, 'rgba(250, 204, 21, 0.22)');
+grad.addColorStop(1, 'rgba(9, 9, 11, 0)');
+ctx.fillStyle = grad;
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+ctx.textAlign = 'center';
+ctx.font = '900 110px "Barlow Condensed", sans-serif';
+ctx.fillStyle = '#FACC15';
+ctx.fillText('ROX', 440, 240);
+ctx.fillStyle = '#FFFFFF';
+ctx.fillText('LAB', 640, 240);
+
+const modeLabel = chronoMode === 'workout' ? 'SÉANCE DU JOUR' : (chronoMode === 'adapted' ? 'SIMULATION SALLE' : 'SIMULATION OFFICIELLE');
+ctx.font = '700 36px "Inter", sans-serif';
+ctx.fillStyle = '#A1A1AA';
+ctx.fillText(modeLabel, 540, 320);
+
+ctx.font = '900 220px "Barlow Condensed", sans-serif';
+ctx.fillStyle = '#FFFFFF';
+ctx.fillText(formatChronoMs(chronoElapsed).split('.')[0], 540, 620);
+
+const pseudo = document.getElementById('profileName')?.value || 'Athlète';
+const rank = document.getElementById('headerRank')?.textContent || 'HYBRIDE';
+ctx.font = '800 52px "Barlow Condensed", sans-serif';
+ctx.fillStyle = '#FACC15';
+ctx.fillText(`${pseudo.toUpperCase()}  •  RANG ${rank}`, 540, 720);
+
+ctx.textAlign = 'left';
+const shown = splits.slice(0, 8);
+let y = 880;
+shown.forEach((sp, i) => {
+ctx.fillStyle = 'rgba(24, 24, 27, 0.9)';
+ctx.fillRect(110, y - 55, 860, 84);
+ctx.fillStyle = '#E4E4E7';
+ctx.font = '600 34px "Inter", sans-serif';
+ctx.fillText(`${i + 1}. ${sp.step.slice(0, 28)}`, 145, y);
+ctx.textAlign = 'right';
+ctx.fillStyle = '#FACC15';
+ctx.font = '700 38px "Barlow Condensed", sans-serif';
+ctx.fillText(formatChronoMs(sp.lapMs), 935, y);
+ctx.textAlign = 'left';
+y += 102;
+});
+
+ctx.textAlign = 'center';
+ctx.fillStyle = '#71717A';
+ctx.font = '500 32px "Inter", sans-serif';
+ctx.fillText('souhailabd.github.io/ROXLAB', 540, 1810);
+
+const link = document.createElement('a');
+link.download = `ROXLAB-${Date.now()}.png`;
+link.href = canvas.toDataURL('image/png');
+link.click();
 }
 
 // ---------- WAKE LOCK, BIP & VOIX ----------
@@ -1174,25 +1322,72 @@ ${g.gap > 0 ? '+' + fmtTime(g.gap) + ' à gagner' : 'Dans la cible'}
 renderWorkoutPlan();
 }
 
-// ---------- CHRONO, CONSIGNES, PLEIN ÉCRAN & HISTORIQUE ----------
+// ---------- CHRONO, CONSIGNES, SAUVEGARDE AUTO & PLEIN ÉCRAN ----------
 let chronoTimer = null, chronoStart = 0, chronoElapsed = 0, splitIndex = 0, splits = [];
+
+function getCategoryLoadText(keyword) {
+const cat = document.getElementById('catSelect')?.value || 'open_h';
+const rows = chargesData[cat] || chargesData.open_h;
+const match = rows.find(([name]) => name.toLowerCase().includes(keyword));
+return match ? match[1] : '';
+}
 
 function getStepInstructions(label) {
 const s = String(label || '').toLowerCase();
 if (s.includes('run')) return '1 km course — garde une allure régulière, évite le sprint sur la fin.';
-if (s.includes('skierg')) return '1000 m — buste engagé, cadence régulière (36–40 coups/min).';
-if (s.includes('sled push')) return '50 m — bras tendus, buste bas, petits pas continus (152 kg Open H / 202 kg Pro H).';
-if (s.includes('sled pull')) return '50 m — corde tendue, dos gainé (103 kg Open H / 153 kg Pro H).';
-if (s.includes('burpee') || s.includes('bbj')) return '80 m — rythme contrôlé sans exploser le cardio.';
-if (s.includes('rowing')) return '1000 m — poussée jambes forte, retour fluide.';
-if (s.includes('farmers')) return '200 m — épaules basses, sans poser si possible (2×24 kg Open H).';
-if (s.includes('lunges')) return '100 m — genou effleure le sol, respiration calée (20 kg Open H).';
-if (s.includes('wall balls')) return '100 reps — découpe en séries courtes (ex. 4×25).';
+if (s.includes('skierg')) return `SkiErg (${getCategoryLoadText('skierg') || '1000 m'}) — buste engagé, cadence 36–40 spm.`;
+if (s.includes('sled push')) return `Sled Push (${getCategoryLoadText('sled push') || '50 m'}) — bras tendus, buste bas, petits pas continus.`;
+if (s.includes('sled pull')) return `Sled Pull (${getCategoryLoadText('sled pull') || '50 m'}) — corde tendue, dos gainé.`;
+if (s.includes('burpee') || s.includes('bbj')) return `BBJ (${getCategoryLoadText('burpee') || '80 m'}) — rythme contrôlé sans exploser le cardio.`;
+if (s.includes('rowing')) return `Rowing (${getCategoryLoadText('rowing') || '1000 m'}) — poussée jambes forte, retour fluide.`;
+if (s.includes('farmers')) return `Farmers (${getCategoryLoadText('farmers') || '200 m'}) — épaules basses, sans poser si possible.`;
+if (s.includes('lunges')) return `Lunges (${getCategoryLoadText('lunges') || '100 m'}) — genou effleure le sol, respiration calée.`;
+if (s.includes('wall balls')) return `Wall Balls (${getCategoryLoadText('wall balls') || '100 reps'}) — séries courtes (ex. 4×25).`;
 if (s.includes('échauffement')) return '8 min — footing léger, mobilité hanches/épaules.';
 if (s.includes('tour') || s.includes('endurance')) return 'Enchaîne les exercices du bloc puis appuie sur SPLIT.';
 if (s.includes('finisher')) return 'Dernier effort ciblé sur ton point faible.';
 if (s.includes('finish')) return 'Bravo ! Séance terminée, pense à sauvegarder ton chrono.';
 return 'Valide l’étape en cours avec SPLIT / VALIDER.';
+}
+
+function persistActiveChrono() {
+try {
+if (chronoElapsed === 0 && splits.length === 0) {
+localStorage.removeItem(ACTIVE_CHRONO_KEY);
+return;
+}
+localStorage.setItem(ACTIVE_CHRONO_KEY, JSON.stringify({
+elapsed: chronoElapsed,
+splitIndex,
+splits,
+mode: chronoMode,
+sequence: activeSequence,
+savedAt: Date.now()
+}));
+} catch (e) {}
+}
+
+function restoreActiveChrono() {
+try {
+const raw = localStorage.getItem(ACTIVE_CHRONO_KEY);
+if (!raw) return;
+const data = JSON.parse(raw);
+if (!data || !data.elapsed) return;
+chronoElapsed = data.elapsed;
+splitIndex = data.splitIndex || 0;
+splits = Array.isArray(data.splits) ? data.splits : [];
+chronoMode = data.mode || 'official';
+activeSequence = Array.isArray(data.sequence) && data.sequence.length ? data.sequence : activeSequence;
+document.getElementById('chronoDisplay').textContent = formatChronoMs(chronoElapsed);
+document.getElementById('chronoStartBtn').textContent = 'REPRENDRE';
+document.getElementById('chronoPhaseLabel').textContent = 'Chrono restauré (en pause)';
+document.getElementById('saveSimBtn')?.classList.remove('hidden');
+document.getElementById('copySimBtn')?.classList.remove('hidden');
+document.getElementById('publishFromChronoBtn')?.classList.remove('hidden');
+renderSplitsList();
+renderChronoQueue();
+syncFullscreenUI();
+} catch (e) {}
 }
 
 function renderChronoQueue() {
@@ -1268,6 +1463,7 @@ document.getElementById('chronoNextStep').textContent = `Étape ${Math.min(split
 renderSplitsList();
 renderChronoQueue();
 syncFullscreenUI();
+persistActiveChrono();
 }
 
 function buildWorkoutSequence() {
@@ -1297,6 +1493,7 @@ splitIndex = 0;
 splits = [];
 chronoMode = 'workout';
 activeSequence = buildWorkoutSequence();
+persistActiveChrono();
 document.getElementById('chronoDisplay').textContent = '00:00.0';
 document.getElementById('chronoStartBtn').textContent = 'DÉMARRER';
 document.getElementById('chronoCard').classList.remove('pulse-neon');
@@ -1404,6 +1601,7 @@ chronoTimer = null;
 btn.textContent = 'REPRENDRE';
 card.classList.remove('pulse-neon');
 releaseWakeLock();
+persistActiveChrono();
 syncFullscreenUI();
 } else {
 if (!activeSequence.length) buildActiveSequence();
@@ -1454,8 +1652,15 @@ document.getElementById('chronoNextStep').textContent = `Étape ${Math.min(split
 renderSplitsList();
 renderChronoQueue();
 syncFullscreenUI();
+persistActiveChrono();
 playBeep();
-speakStep(nextStepLabel === 'FINISH' ? 'Séance terminée' : nextStepLabel);
+if (nextStepLabel === 'FINISH') {
+if (chronoTimer) { clearInterval(chronoTimer); chronoTimer = null; releaseWakeLock(); }
+document.getElementById('chronoStartBtn').textContent = 'TERMINÉ';
+openFinishModal();
+} else {
+speakStep(nextStepLabel);
+}
 }
 function copyCurrentSummary() {
 const modeLabel = chronoMode === 'workout' ? 'Séance du jour' : (chronoMode === 'adapted' ? 'Salle' : 'Officiel');
@@ -1463,8 +1668,7 @@ const lines = [`ROXLAB (${modeLabel}) — ${formatChronoMs(chronoElapsed).split(
 splits.forEach(sp => lines.push(`• ${sp.step}: ${formatChronoMs(sp.lapMs)}`));
 navigator.clipboard?.writeText(lines.join('\n')).then(() => {
 const btn = document.getElementById('copySimBtn');
-btn.textContent = 'Copié ✓';
-setTimeout(() => { btn.textContent = 'Copier résumé'; }, 1600);
+if (btn) { btn.textContent = 'Copié ✓'; setTimeout(() => { btn.textContent = 'Copier résumé'; }, 1600); }
 }).catch(() => {});
 }
 function saveCurrentSimulation() {
@@ -1548,6 +1752,7 @@ return `
 function resetChrono() {
 if (chronoTimer) clearInterval(chronoTimer);
 releaseWakeLock();
+localStorage.removeItem(ACTIVE_CHRONO_KEY);
 chronoTimer = null; chronoElapsed = 0; splitIndex = 0; splits = [];
 if (chronoMode === 'workout') chronoMode = 'official';
 activeSequence = [];
@@ -1657,6 +1862,20 @@ challenges[i].done = !challenges[i].done;
 saveChallengesStorage();
 renderChallenges();
 recalc();
+}
+
+function renderLandingLeaderboard() {
+const wrap = document.getElementById('landingLeaderboardWrap');
+const list = document.getElementById('landingLeaderboardList');
+if (!wrap || !list) return;
+const top5 = (leaderboardItems || []).filter(r => r.mode === 'official').slice(0, 5);
+if (!top5.length) { wrap.classList.add('hidden'); return; }
+wrap.classList.remove('hidden');
+list.innerHTML = top5.map((r, i) => `
+<div class="flex items-center justify-between bg-zinc-900/70 rounded-lg px-2.5 py-1">
+<span class="text-zinc-200 truncate">${i + 1}. ${escapeHtml(r.author_name)}</span>
+<span class="text-yellow-400 font-bold tabular-nums">${formatChronoMs(r.total_ms).split('.')[0]}</span>
+</div>`).join('');
 }
 
 function renderLeaderboard() {
@@ -1944,11 +2163,13 @@ renderEquip();
 renderCharges();
 renderChallenges();
 renderLeaderboard();
+renderLandingLeaderboard();
 renderRooms();
 renderFeed();
 renderSimHistory();
 renderStreak();
 saveProfileMeta();
+restoreActiveChrono();
 </script>
 
 <script>
@@ -2031,6 +2252,7 @@ return;
 }
 leaderboardItems = data || [];
 renderLeaderboard();
+renderLandingLeaderboard();
 }
 
 window.roxlabSubmitLeaderboard = async (entry) => {
@@ -2180,12 +2402,12 @@ isGuestMode = false;
 document.body.classList.remove("guest-mode");
 setGateLocked(!session, session?.user?.email || "");
 updateUserIdentity(session?.user);
+await roxlabLoadLeaderboard();
 if (session) {
 const cloud = await roxlabPullCloud();
 if (hydrateFromCloud(cloud)) updateUserIdentity(session.user);
 else await roxlabPushCloud(roxlabCollectLocalData());
 await roxlabLoadPosts();
-await roxlabLoadLeaderboard();
 roxlabSubscribeRealtime();
 }
 roxlabCloudReady = true;
