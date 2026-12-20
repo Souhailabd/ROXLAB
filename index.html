@@ -20,7 +20,7 @@
 --border: rgba(255, 255, 255, 0.08);
 --accent: #FACC15;
 }
-, ::before, ::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body {
 margin: 0;
 font-family: 'Inter', sans-serif;
@@ -76,6 +76,7 @@ display: none;
 align-items: center;
 justify-content: center;
 padding: 20px;
+overflow-y: auto;
 background:
 radial-gradient(circle at 50% 10%, rgba(250, 204, 21, 0.16), transparent 45%),
 #09090B;
@@ -103,8 +104,8 @@ body.auth-locked #roxlabAuthGate { display: flex; }
 S
 </div>
 </button>
-<button id="headerAccountBtn" type="button" onclick="roxlabOpenAuth()" class="px-3 py-1.5 rounded-lg border border-slate-600 bg-slate-800 text-white text-xs font-bold shrink-0 max-w-[110px] truncate">
-Compte
+<button id="headerAccountBtn" type="button" onclick="roxlabSignOutDirect()" class="px-3 py-1.5 rounded-lg border border-red-500/40 bg-red-500/15 hover:bg-red-500/25 text-red-200 text-xs font-bold shrink-0">
+Se déconnecter
 </button>
 </header>
 <!-- CONTENT -->
@@ -260,7 +261,7 @@ Envoyer
 S
 </div>
 <span class="absolute bottom-0 right-0 bg-yellow-400 text-zinc-950 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shadow">📷</span>
-<input id="avatarUpload" type="file" accept="image/" class="hidden" onchange="handleAvatarUpload(event)" />
+<input id="avatarUpload" type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
 </label>
 <div class="flex-1 min-w-0">
 <input id="profileName" type="text" value="Souhail" oninput="saveProfileMeta()" class="w-full bg-transparent font-display font-black text-2xl tracking-wide text-white outline-none border-b border-transparent focus:border-yellow-400" />
@@ -273,7 +274,7 @@ S
 <input id="profileAge" type="number" min="12" max="99" placeholder="—" oninput="saveProfileMeta()" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-2 outline-none focus:border-yellow-400" />
 </label>
 <label class="space-y-1">
-<span class="text-zinc-400">Sports pratiqués</span>
+<span class="text-zinc-400">Nb. de sports</span>
 <select id="profileSports" onchange="saveProfileMeta()" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-2 outline-none focus:border-yellow-400">
 <option value="">Non précisé</option>
 <option value="1">1 sport</option>
@@ -283,6 +284,12 @@ S
 <option value="5+">5+ sports</option>
 </select>
 </label>
+<div class="col-span-2 space-y-1">
+<span class="text-zinc-400">Sports pratiqués</span>
+<div id="profileSportsTags" class="flex flex-wrap gap-1.5 min-h-[24px]">
+<span class="text-zinc-500 italic">Non précisé</span>
+</div>
+</div>
 <label class="space-y-1">
 <span class="text-zinc-400">Salle d'entraînement</span>
 <input id="profileGym" type="text" value="Basic-Fit" oninput="saveProfileMeta()" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-2 outline-none focus:border-yellow-400" />
@@ -330,6 +337,7 @@ S
 </div>
 </nav>
 </div>
+
 <!-- MODAL PUBLIER UNE SÉANCE -->
 <div id="workoutModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-end sm:items-center justify-center p-3">
 <div class="glass rounded-2xl w-full max-w-md p-4 space-y-3 border border-yellow-400/30">
@@ -364,7 +372,7 @@ S
 </label>
 <label class="col-span-2 space-y-1">
 <span class="text-zinc-400">Photo (optionnelle)</span>
-<input id="wPhoto" type="file" accept="image/" class="w-full text-[11px] text-zinc-400" />
+<input id="wPhoto" type="file" accept="image/*" class="w-full text-[11px] text-zinc-400" />
 </label>
 </div>
 <label class="space-y-1 block">
@@ -377,9 +385,10 @@ PUBLIER DANS LE FIL
 </form>
 </div>
 </div>
+
 <!-- ÉCRAN D'ACCUEIL CONNEXION / INSCRIPTION -->
 <div id="roxlabAuthGate">
-<div class="glass w-full max-w-sm rounded-3xl p-6 border border-yellow-400/25 space-y-5 shadow-2xl">
+<div class="glass w-full max-w-sm rounded-3xl p-6 border border-yellow-400/25 space-y-4 shadow-2xl my-auto">
 <div class="text-center space-y-1">
 <div class="font-display font-black text-4xl tracking-wider">
 <span class="text-yellow-400">ROX</span><span>LAB</span>
@@ -403,13 +412,36 @@ class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-700 tex
 class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-700 text-white placeholder:text-zinc-500 outline-none focus:border-yellow-400" />
 <select id="gateSportsCount"
 class="w-full px-3 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-700 text-white outline-none focus:border-yellow-400 text-xs">
-<option value="" disabled selected>Sports pratiqués</option>
+<option value="" disabled selected>Nb. de sports</option>
 <option value="1">1 sport</option>
 <option value="2">2 sports</option>
 <option value="3">3 sports</option>
 <option value="4">4 sports</option>
 <option value="5+">5+ sports</option>
 </select>
+</div>
+<div class="space-y-1.5">
+<p class="text-[11px] text-zinc-400 font-semibold">Quels sports pratiques-tu ?</p>
+<div class="grid grid-cols-2 gap-1.5 text-xs text-zinc-200">
+<label class="flex items-center gap-2 bg-zinc-900/80 border border-zinc-700/80 rounded-lg px-2.5 py-1.5 cursor-pointer">
+<input type="checkbox" name="gateSport" value="Hyrox" class="accent-yellow-400" /> Hyrox
+</label>
+<label class="flex items-center gap-2 bg-zinc-900/80 border border-zinc-700/80 rounded-lg px-2.5 py-1.5 cursor-pointer">
+<input type="checkbox" name="gateSport" value="Course" class="accent-yellow-400" /> Course
+</label>
+<label class="flex items-center gap-2 bg-zinc-900/80 border border-zinc-700/80 rounded-lg px-2.5 py-1.5 cursor-pointer">
+<input type="checkbox" name="gateSport" value="Musculation" class="accent-yellow-400" /> Musculation
+</label>
+<label class="flex items-center gap-2 bg-zinc-900/80 border border-zinc-700/80 rounded-lg px-2.5 py-1.5 cursor-pointer">
+<input type="checkbox" name="gateSport" value="CrossFit" class="accent-yellow-400" /> CrossFit
+</label>
+<label class="flex items-center gap-2 bg-zinc-900/80 border border-zinc-700/80 rounded-lg px-2.5 py-1.5 cursor-pointer">
+<input type="checkbox" name="gateSport" value="Boxe" class="accent-yellow-400" /> Boxe
+</label>
+<label class="flex items-center gap-2 bg-zinc-900/80 border border-zinc-700/80 rounded-lg px-2.5 py-1.5 cursor-pointer">
+<input type="checkbox" name="gateSport" value="Autre" class="accent-yellow-400" /> Autre
+</label>
+</div>
 </div>
 </div>
 <input id="gateEmail" type="email" required autocomplete="email" placeholder="Email"
@@ -434,10 +466,13 @@ Se déconnecter
 </div>
 </div>
 </div>
+
 <script>
 // ---------- STATE ----------
 let roxlabCloudReady = false;
 let roxlabSyncTimer = null;
+let userSportsList = [];
+
 const stations = [
 { key: 'run', label: 'Course (8 × 1 km)', unit: 'min/km', min: 3.5, max: 7.0, step: 0.1, val: 5.0, mult: 8, targetRatio: 0.50,
 tip: 'Travaille le "compromised running" : enchaîne 1 km à allure seuil juste après des fentes ou burpees pour habituer tes jambes à la fatigue.' },
@@ -537,6 +572,15 @@ window.roxlabScheduleCloudPush();
 console.warn('Erreur écriture localStorage', key, e);
 }
 }
+function renderProfileSportsTags(list) {
+const wrap = document.getElementById('profileSportsTags');
+if (!wrap) return;
+if (!Array.isArray(list) || list.length === 0) {
+wrap.innerHTML = '<span class="text-zinc-500 italic">Non précisé</span>';
+return;
+}
+wrap.innerHTML = list.map(s => `<span class="px-2 py-0.5 rounded-full bg-yellow-400/15 border border-yellow-400/35 text-yellow-300 text-[11px] font-semibold">${s}</span>`).join('');
+}
 function saveStationsStorage() {
 const map = {};
 stations.forEach(st => { map[st.key] = st.val; });
@@ -589,9 +633,9 @@ if (typeof saved[eq.id] === 'boolean') eq.checked = saved[eq.id];
 });
 }
 }
-function syncHeaderAccountLabel(name) {
+function syncHeaderAccountLabel() {
 const btn = document.getElementById('headerAccountBtn');
-if (btn) btn.textContent = (name && name.trim()) ? name.trim() : 'Compte';
+if (btn) btn.textContent = 'Se déconnecter';
 }
 function saveProfileStorage() {
 const nameEl = document.getElementById('profileName');
@@ -604,6 +648,7 @@ safeStorageSet(STORAGE_KEYS.PROFILE, {
 name: nameEl ? nameEl.value : '',
 age: ageEl ? ageEl.value : '',
 sportsCount: sportsEl ? sportsEl.value : '',
+sportsList: userSportsList,
 gym: gymEl ? gymEl.value : '',
 city: cityEl ? cityEl.value : '',
 raceDate: dateEl ? dateEl.value : '',
@@ -616,7 +661,6 @@ if (saved && typeof saved === 'object') {
 if (typeof saved.name === 'string') {
 const el = document.getElementById('profileName');
 if (el) el.value = saved.name;
-syncHeaderAccountLabel(saved.name);
 }
 if (saved.age !== undefined) {
 const el = document.getElementById('profileAge');
@@ -625,6 +669,10 @@ if (el) el.value = saved.age;
 if (typeof saved.sportsCount === 'string') {
 const el = document.getElementById('profileSports');
 if (el) el.value = saved.sportsCount;
+}
+if (Array.isArray(saved.sportsList)) {
+userSportsList = saved.sportsList;
+renderProfileSportsTags(userSportsList);
 }
 if (typeof saved.gym === 'string') {
 const el = document.getElementById('profileGym');
@@ -646,6 +694,7 @@ if (hWrap) hWrap.innerHTML = `<img src="${userAvatarData}" class="w-full h-full 
 if (pWrap) pWrap.innerHTML = `<img src="${userAvatarData}" class="w-full h-full object-cover" />`;
 }
 }
+syncHeaderAccountLabel();
 }
 function saveFeedStorage() {
 safeStorageSet(STORAGE_KEYS.FEED, feedItems);
@@ -1019,7 +1068,7 @@ reader.readAsDataURL(file);
 }
 function saveProfileMeta() {
 const name = document.getElementById('profileName').value || 'S';
-syncHeaderAccountLabel(name);
+syncHeaderAccountLabel();
 if (!userAvatarData) {
 document.getElementById('headerAvatarWrap').textContent = name.charAt(0).toUpperCase();
 document.getElementById('profileAvatarWrap').textContent = name.charAt(0).toUpperCase();
@@ -1047,11 +1096,13 @@ renderRooms();
 renderFeed();
 saveProfileMeta();
 </script>
+
 <script>
 (function initRoxlabSupabase() {
 const statusEl = document.getElementById("gateStatus");
 const SUPABASE_URL = "https://yxokhfpckgajnyhoqdff.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Jxo62cyMqXv8zFO0OdV2xg_EZbMJ5Ka";
+
 function setGateLocked(locked, email = "") {
 const gate = document.getElementById("roxlabAuthGate");
 const actions = document.getElementById("gateConnectedActions");
@@ -1060,6 +1111,7 @@ if (gate) gate.style.display = locked ? "flex" : "none";
 if (actions) actions.classList.toggle("hidden", locked);
 if (statusEl && email) statusEl.textContent = "Connecté : " + email;
 }
+
 function updateUserIdentity(user) {
 const meta = user?.user_metadata || {};
 const localProfile = JSON.parse(localStorage.getItem("roxlab_profile") || "{}");
@@ -1067,9 +1119,6 @@ const pseudo = meta.username || localProfile.name || "";
 if (pseudo) {
 const nameEl = document.getElementById("profileName");
 if (nameEl) nameEl.value = pseudo;
-syncHeaderAccountLabel(pseudo);
-} else {
-syncHeaderAccountLabel("Compte");
 }
 if (meta.age) {
 const ageEl = document.getElementById("profileAge");
@@ -1079,8 +1128,15 @@ if (meta.sportsCount) {
 const sportsEl = document.getElementById("profileSports");
 if (sportsEl && !sportsEl.value) sportsEl.value = meta.sportsCount;
 }
+if (Array.isArray(meta.sportsList) && meta.sportsList.length > 0 && userSportsList.length === 0) {
+userSportsList = meta.sportsList;
+renderProfileSportsTags(userSportsList);
 }
+syncHeaderAccountLabel();
+}
+
 window.roxlabOpenAuth = () => setGateLocked(true);
+
 let authMode = "login";
 window.setAuthMode = (mode) => {
 authMode = mode;
@@ -1096,13 +1152,16 @@ tabSignup.className = !isLogin ? "py-2 rounded-lg bg-yellow-400 text-zinc-950" :
 if (extraFields) extraFields.classList.toggle("hidden", isLogin);
 if (submitBtn) submitBtn.textContent = isLogin ? "SE CONNECTER" : "CRÉER UN COMPTE";
 };
+
 if (!window.supabase || typeof window.supabase.createClient !== "function") {
 console.error("SDK Supabase indisponible (CDN bloqué ou hors ligne).");
 if (statusEl) statusEl.textContent = "Erreur : SDK Supabase indisponible. Vérifie la connexion ou le CDN.";
 roxlabCloudReady = true;
 return;
 }
+
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 async function roxlabSignUp(email, password, meta = {}) {
 const { data, error } = await sb.auth.signUp({
 email,
@@ -1120,6 +1179,13 @@ return data;
 async function roxlabSignOut() {
 await sb.auth.signOut();
 }
+
+window.roxlabSignOutDirect = async () => {
+await roxlabSignOut();
+setGateLocked(true);
+if (statusEl) statusEl.textContent = "Déconnecté.";
+};
+
 async function roxlabPushCloud(payload) {
 const { data: { user } } = await sb.auth.getUser();
 if (!user) return;
@@ -1161,12 +1227,14 @@ Object.entries(payload).forEach(([key, value]) => {
 if (typeof value === "string") localStorage.setItem(key, value);
 });
 }
+
 window.roxlabScheduleCloudPush = () => {
 clearTimeout(roxlabSyncTimer);
 roxlabSyncTimer = setTimeout(() => {
 roxlabPushCloud(roxlabCollectLocalData());
 }, 800);
 };
+
 function hydrateFromCloud(cloud) {
 if (!cloud || typeof cloud !== "object" || Object.keys(cloud).length === 0) return false;
 roxlabApplyCloudData(cloud);
@@ -1183,6 +1251,7 @@ renderChallenges();
 renderFeed();
 return true;
 }
+
 sb.auth.getSession()
 .then(async ({ data: { session } }) => {
 setGateLocked(!session, session?.user?.email || "");
@@ -1201,6 +1270,7 @@ roxlabCloudReady = true;
 if (statusEl) statusEl.textContent = error.message;
 roxlabCloudReady = true;
 });
+
 const gateForm = document.getElementById("authGateForm");
 if (gateForm) {
 gateForm.onsubmit = async (event) => {
@@ -1212,18 +1282,24 @@ if (authMode === "signup") {
 const username = document.getElementById("gateUsername").value.trim();
 const age = document.getElementById("gateAge").value.trim();
 const sportsCount = document.getElementById("gateSportsCount").value;
+const sportsList = Array.from(document.querySelectorAll('input[name="gateSport"]:checked')).map(cb => cb.value);
+
 if (!username) {
 if (statusEl) statusEl.textContent = "Merci de choisir un pseudo (Username).";
 return;
 }
+
+userSportsList = sportsList;
 const existingProfile = JSON.parse(localStorage.getItem("roxlab_profile") || "{}");
 localStorage.setItem("roxlab_profile", JSON.stringify({
 ...existingProfile,
 name: username,
 age,
-sportsCount
+sportsCount,
+sportsList
 }));
-await roxlabSignUp(email, password, { username, age, sportsCount });
+
+await roxlabSignUp(email, password, { username, age, sportsCount, sportsList });
 if (statusEl) statusEl.textContent = "Compte créé ! Vérifie ta boîte mail si la confirmation est active.";
 return;
 }
@@ -1242,21 +1318,23 @@ if (statusEl) statusEl.textContent = error.message;
 }
 };
 }
+
 const gateSignOut = document.getElementById("gateSignOutBtn");
 if (gateSignOut) {
 gateSignOut.onclick = async () => {
 await roxlabSignOut();
 setGateLocked(true);
-syncHeaderAccountLabel("Compte");
 if (statusEl) statusEl.textContent = "Déconnecté.";
 };
 }
+
 sb.auth.onAuthStateChange((_event, session) => {
 setGateLocked(!session, session?.user?.email || "");
 updateUserIdentity(session?.user);
 });
 })();
 </script>
+
 <script>
 if ('serviceWorker' in navigator) {
 window.addEventListener('load', () => {
