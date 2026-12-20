@@ -736,6 +736,34 @@ Continuer le chrono
 </div>
 </div>
 
+<!-- MODALE MODIFIER UN MESSAGE -->
+<div id="editPostModal" class="hidden fixed inset-0 z-[10003] bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="if(event.target===this) closeEditPostModal()">
+<div class="glass rounded-3xl w-full max-w-sm p-5 border border-yellow-400/35 space-y-3">
+<div class="flex items-center justify-between">
+<h3 class="font-display font-black text-xl tracking-wide text-yellow-400">MODIFIER LE MESSAGE</h3>
+<button type="button" onclick="closeEditPostModal()" class="text-zinc-400 hover:text-white text-xl leading-none">×</button>
+</div>
+<textarea id="editPostInput" rows="3" class="w-full bg-zinc-900/90 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-yellow-400"></textarea>
+<div class="grid grid-cols-2 gap-2">
+<button type="button" onclick="closeEditPostModal()" class="py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs font-bold text-zinc-300">Annuler</button>
+<button type="button" onclick="submitEditPostModal()" class="py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-display font-extrabold text-base tracking-wide">ENREGISTRER</button>
+</div>
+</div>
+</div>
+
+<!-- MODALE SUPPRIMER UN MESSAGE -->
+<div id="deletePostModal" class="hidden fixed inset-0 z-[10003] bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="if(event.target===this) closeDeletePostModal()">
+<div class="glass rounded-3xl w-full max-w-xs p-5 border border-red-500/35 text-center space-y-3">
+<div class="w-11 h-11 mx-auto rounded-2xl bg-red-500/15 border border-red-500/35 flex items-center justify-center text-xl">🗑️</div>
+<h3 class="font-display font-black text-xl text-white">SUPPRIMER ?</h3>
+<p class="text-xs text-zinc-400">Ce message sera définitivement retiré du chat.</p>
+<div class="grid grid-cols-2 gap-2 pt-1">
+<button type="button" onclick="closeDeletePostModal()" class="py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs font-bold text-zinc-300">Annuler</button>
+<button type="button" onclick="confirmDeletePostModal()" class="py-2.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-200 text-xs font-bold">Supprimer</button>
+</div>
+</div>
+</div>
+
 <script>
 // ---------- STATE ----------
 let roxlabCloudReady = false;
@@ -750,6 +778,8 @@ let wakeLock = null;
 let chronoMode = 'official';
 let activeSequence = [];
 let voiceCoachEnabled = true;
+let pendingEditPostId = null;
+let pendingDeletePostId = null;
 
 const ACTIVE_CHRONO_KEY = 'roxlab_active_chrono';
 
@@ -763,7 +793,7 @@ const chronoStationsMeta = [
 { id: 'wb', label: 'Wall Balls', official: 'Wall Balls (100 reps)', alt: 'Thrusters / Wall Balls (adapté)' }
 ];
 
-// ---------- MODALES INVITÉ & FIN ----------
+// ---------- MODALES INVITÉ, FIN & CHAT ----------
 function openAuthPromptModal(reason) {
 const el = document.getElementById('authPromptText');
 if (el) el.textContent = `${reason} nécessite un compte ROXLAB gratuit pour synchroniser et sauvegarder tes données.`;
@@ -830,6 +860,50 @@ m.classList.add('flex');
 function closeFinishModal() {
 const m = document.getElementById('finishModal');
 if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+}
+
+function editPost(id) {
+const it = feedItems.find(x => x.id === id);
+if (!it) return;
+pendingEditPostId = id;
+const input = document.getElementById('editPostInput');
+if (input) input.value = it.text || '';
+const m = document.getElementById('editPostModal');
+if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+setTimeout(() => input?.focus(), 60);
+}
+function closeEditPostModal() {
+pendingEditPostId = null;
+const m = document.getElementById('editPostModal');
+if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+}
+async function submitEditPostModal() {
+const id = pendingEditPostId;
+const trimmed = (document.getElementById('editPostInput')?.value || '').trim();
+if (!id || !trimmed) return;
+closeEditPostModal();
+if (typeof window.roxlabEditPost === 'function') {
+await window.roxlabEditPost(id, trimmed);
+}
+}
+
+function deletePost(id) {
+pendingDeletePostId = id;
+const m = document.getElementById('deletePostModal');
+if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+}
+function closeDeletePostModal() {
+pendingDeletePostId = null;
+const m = document.getElementById('deletePostModal');
+if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+}
+async function confirmDeletePostModal() {
+const id = pendingDeletePostId;
+if (!id) return;
+closeDeletePostModal();
+if (typeof window.roxlabDeletePost === 'function') {
+await window.roxlabDeletePost(id);
+}
 }
 
 function generateStoryCard() {
@@ -1483,7 +1557,6 @@ return [
 
 function launchWorkoutInChrono() {
 if (chronoTimer) {
-if (!confirm('Un chrono est déjà en cours. Le remplacer par la séance du jour ?')) return;
 clearInterval(chronoTimer);
 chronoTimer = null;
 releaseWakeLock();
@@ -2030,25 +2103,6 @@ it.reactions = rx;
 renderFeed();
 if (typeof window.roxlabToggleReaction === 'function') {
 await window.roxlabToggleReaction(id, em, delta);
-}
-}
-
-async function editPost(id) {
-const it = feedItems.find(x => x.id === id);
-if (!it) return;
-const updated = prompt('Modifier ton message :', it.text || '');
-if (updated === null) return;
-const trimmed = updated.trim();
-if (!trimmed) return;
-if (typeof window.roxlabEditPost === 'function') {
-await window.roxlabEditPost(id, trimmed);
-}
-}
-
-async function deletePost(id) {
-if (!confirm('Supprimer ce message ?')) return;
-if (typeof window.roxlabDeletePost === 'function') {
-await window.roxlabDeletePost(id);
 }
 }
 
