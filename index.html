@@ -180,8 +180,11 @@ SPLIT / VALIDER
 <button id="saveSimBtn" onclick="saveCurrentSimulation()" class="hidden text-xs text-emerald-400 hover:text-emerald-300 font-semibold">
 Sauvegarder ce chrono
 </button>
+<button id="copySimBtn" onclick="copyCurrentSummary()" class="hidden text-xs text-sky-400 hover:text-sky-300 font-semibold">
+Copier résumé
+</button>
 <button id="publishFromChronoBtn" onclick="openWorkoutModalFromChrono()" class="hidden text-xs text-yellow-400 hover:text-yellow-300 font-semibold">
-Publier cette séance
+Publier
 </button>
 </div>
 </div>
@@ -193,9 +196,10 @@ Publier cette séance
 </div>
 <div class="glass rounded-2xl p-4 space-y-2.5">
 <div class="flex items-center justify-between">
-<h3 class="font-display font-bold text-lg tracking-wide text-yellow-400">HISTORIQUE DES SIMULATIONS</h3>
+<h3 class="font-display font-bold text-lg tracking-wide text-yellow-400">PROGRESSION & HISTORIQUE</h3>
 <span id="simCountLabel" class="text-[11px] text-zinc-400">0 simu</span>
 </div>
+<div id="simChartWrap" class="hidden bg-zinc-900/60 border border-zinc-800 rounded-xl p-2"></div>
 <div id="simHistoryList" class="space-y-2 text-xs text-zinc-400">
 <p class="italic">Sauvegarde ton premier chrono pour suivre ta progression.</p>
 </div>
@@ -214,6 +218,20 @@ Publier cette séance
 <button onclick="startRestTimer(60)" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700">60s</button>
 <button onclick="startRestTimer(90)" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700">90s</button>
 <button onclick="stopRestTimer()" class="px-2.5 py-1.5 rounded-lg bg-red-500/20 text-red-300 border border-red-500/30">Stop</button>
+</div>
+</div>
+
+<!-- COMPTEUR RAPIDE TOURS / REPS -->
+<div class="glass rounded-2xl p-3.5 flex items-center justify-between gap-2">
+<div>
+<div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Compteur tours / reps</div>
+<div id="repCounterDisplay" class="font-display font-black text-3xl text-yellow-400 tabular-nums leading-none mt-0.5">0</div>
+</div>
+<div class="flex items-center gap-1.5 text-xs font-bold">
+<button onclick="bumpRepCounter(-1)" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700">-1</button>
+<button onclick="bumpRepCounter(1)" class="px-4 py-1.5 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-black">+1</button>
+<button onclick="bumpRepCounter(10)" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700">+10</button>
+<button onclick="resetRepCounter()" class="px-2.5 py-1.5 rounded-lg border border-zinc-700 text-zinc-400">↺</button>
 </div>
 </div>
 
@@ -282,6 +300,10 @@ Publier cette séance
 <button onclick="openWorkoutModal()" class="shrink-0 bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-display font-extrabold text-sm tracking-wide px-3 py-1.5 rounded-xl transition">
 + SÉANCE
 </button>
+</div>
+<div id="doublesFilterWrap" class="hidden">
+<input id="doublesFilterInput" type="text" oninput="renderFeed()" placeholder="Filtrer par ville, salle ou allure (ex: Grenoble, 5:00)..."
+class="w-full bg-zinc-900/90 border border-zinc-700/80 rounded-xl px-3 py-1.5 text-xs outline-none focus:border-yellow-400 placeholder:text-zinc-500" />
 </div>
 <div id="chatFeed" class="space-y-2.5 min-h-[300px]"></div>
 <form onsubmit="sendChatMessage(event)" class="glass rounded-2xl p-2 flex items-center gap-2 sticky bottom-20">
@@ -378,6 +400,17 @@ S
 </button>
 </div>
 </nav>
+</div>
+
+<!-- MODAL PROFIL MEMBRE -->
+<div id="memberModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4" onclick="if(event.target===this) closeMemberModal()">
+<div class="glass rounded-2xl w-full max-w-xs p-5 border border-yellow-400/30 text-center space-y-2">
+<div id="memberModalAvatar" class="w-14 h-14 mx-auto rounded-full bg-zinc-800 border-2 border-yellow-400 flex items-center justify-center font-display font-black text-2xl text-yellow-400">A</div>
+<div id="memberModalName" class="font-display font-black text-2xl text-white">Athlète</div>
+<div id="memberModalRank" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-yellow-400/15 text-yellow-400 border border-yellow-400/30">HYBRIDE</div>
+<p id="memberModalMeta" class="text-xs text-zinc-400 pt-1">Membre de la communauté ROXLAB</p>
+<button onclick="closeMemberModal()" class="w-full mt-2 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold">Fermer</button>
+</div>
 </div>
 
 <!-- MODAL PUBLIER UNE SÉANCE -->
@@ -521,6 +554,45 @@ let roxlabSyncTimer = null;
 let userSportsList = [];
 let currentWeakKey = 'roxzone';
 let simHistory = [];
+let repCounter = 0;
+let wakeLock = null;
+
+// ---------- WAKE LOCK & BIP ----------
+async function requestWakeLock() {
+try {
+if ('wakeLock' in navigator && !wakeLock) {
+wakeLock = await navigator.wakeLock.request('screen');
+wakeLock.addEventListener('release', () => { wakeLock = null; });
+}
+} catch (e) {}
+}
+function releaseWakeLock() {
+if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+}
+function playBeep() {
+try {
+const ctx = new (window.AudioContext || window.webkitAudioContext)();
+const osc = ctx.createOscillator();
+const gain = ctx.createGain();
+osc.type = 'sine';
+osc.frequency.value = 880;
+gain.gain.value = 0.25;
+osc.connect(gain); gain.connect(ctx.destination);
+osc.start();
+setTimeout(() => { osc.stop(); ctx.close(); }, 350);
+} catch (e) {}
+if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+}
+
+// ---------- COMPTEUR REPS / TOURS ----------
+function bumpRepCounter(delta) {
+repCounter = Math.max(0, repCounter + delta);
+document.getElementById('repCounterDisplay').textContent = repCounter;
+}
+function resetRepCounter() {
+repCounter = 0;
+document.getElementById('repCounterDisplay').textContent = 0;
+}
 
 const stations = [
 { key: 'run', label: 'Course (8 × 1 km)', unit: 'min/km', min: 3.5, max: 7.0, step: 0.1, val: 5.0, mult: 8, targetRatio: 0.50,
@@ -799,6 +871,9 @@ const diffH = Math.floor(diffMin / 60);
 if (diffH < 24) return `Il y a ${diffH} h`;
 return new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
 }
+function escapeHtml(str) {
+return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
 
 // ---------- NAVIGATION ----------
 function switchTab(tabId) {
@@ -890,7 +965,7 @@ ${g.gap > 0 ? '+' + fmtTime(g.gap) + ' à gagner' : 'Dans la cible'}
 renderWorkoutPlan();
 }
 
-// ---------- CHRONO & HISTORIQUE ----------
+// ---------- CHRONO, HISTORIQUE & GRAPHIQUE ----------
 let chronoTimer = null, chronoStart = 0, chronoElapsed = 0, splitIndex = 0, splits = [];
 function formatChronoMs(ms) {
 const totalSec = ms / 1000;
@@ -907,7 +982,9 @@ clearInterval(chronoTimer);
 chronoTimer = null;
 btn.textContent = 'REPRENDRE';
 card.classList.remove('pulse-neon');
+releaseWakeLock();
 } else {
+requestWakeLock();
 chronoStart = Date.now() - chronoElapsed;
 chronoTimer = setInterval(() => {
 chronoElapsed = Date.now() - chronoStart;
@@ -917,6 +994,7 @@ btn.textContent = 'PAUSE';
 card.classList.add('pulse-neon');
 document.getElementById('chronoPhaseLabel').textContent = 'Simulation en cours';
 document.getElementById('saveSimBtn').classList.remove('hidden');
+document.getElementById('copySimBtn').classList.remove('hidden');
 document.getElementById('publishFromChronoBtn').classList.remove('hidden');
 }
 }
@@ -949,6 +1027,15 @@ document.getElementById('splitsList').innerHTML = splits.slice().reverse().map(s
 </div>
 `).join('');
 }
+function copyCurrentSummary() {
+const lines = [`ROXLAB Simulation — ${formatChronoMs(chronoElapsed).split('.')[0]} (${splits.length} splits)`];
+splits.forEach(sp => lines.push(`• ${sp.step}: ${formatChronoMs(sp.lapMs)}`));
+navigator.clipboard?.writeText(lines.join('\n')).then(() => {
+const btn = document.getElementById('copySimBtn');
+btn.textContent = 'Copié ✓';
+setTimeout(() => { btn.textContent = 'Copier résumé'; }, 1600);
+}).catch(() => {});
+}
 function saveCurrentSimulation() {
 if (chronoElapsed === 0) return;
 simHistory.unshift({
@@ -967,10 +1054,33 @@ setTimeout(() => { document.getElementById('saveSimBtn').textContent = 'Sauvegar
 function renderSimHistory() {
 const list = document.getElementById('simHistoryList');
 const count = document.getElementById('simCountLabel');
+const chartWrap = document.getElementById('simChartWrap');
 if (count) count.textContent = `${simHistory.length} simu`;
 if (!simHistory.length) {
+if (chartWrap) chartWrap.classList.add('hidden');
 list.innerHTML = '<p class="italic">Sauvegarde ton premier chrono pour suivre ta progression.</p>';
 return;
+}
+if (chartWrap && simHistory.length >= 2) {
+const pts = simHistory.slice(0, 8).reverse();
+const vals = pts.map(p => p.totalMs);
+const minV = Math.min(...vals), maxV = Math.max(...vals);
+const span = Math.max(1000, maxV - minV);
+const w = 280, h = 64, pad = 8;
+const coords = pts.map((p, i) => {
+const x = pad + (i / (pts.length - 1)) * (w - pad * 2);
+const y = h - pad - ((p.totalMs - minV) / span) * (h - pad * 2);
+return `${x.toFixed(1)},${y.toFixed(1)}`;
+}).join(' ');
+const dots = pts.map((p, i) => {
+const x = pad + (i / (pts.length - 1)) * (w - pad * 2);
+const y = h - pad - ((p.totalMs - minV) / span) * (h - pad * 2);
+return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="#FACC15" />`;
+}).join('');
+chartWrap.classList.remove('hidden');
+chartWrap.innerHTML = `<svg viewBox="0 0 ${w} ${h}" class="w-full h-16"><polyline fill="none" stroke="#FACC15" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${coords}" />${dots}</svg>`;
+} else if (chartWrap) {
+chartWrap.classList.add('hidden');
 }
 list.innerHTML = simHistory.map((s, idx) => {
 const prev = simHistory[idx + 1];
@@ -993,6 +1103,7 @@ return `
 }
 function resetChrono() {
 if (chronoTimer) clearInterval(chronoTimer);
+releaseWakeLock();
 chronoTimer = null; chronoElapsed = 0; splitIndex = 0; splits = [];
 document.getElementById('chronoDisplay').textContent = '00:00.0';
 document.getElementById('chronoStartBtn').textContent = 'DÉMARRER';
@@ -1002,6 +1113,7 @@ document.getElementById('chronoNextStep').textContent = 'Étape 1/17 : Run 1 (1 
 document.getElementById('chronoCompareBadge').textContent = '';
 document.getElementById('splitsList').innerHTML = '<p class="italic">Appuie sur Démarrer puis sur Split à chaque transition.</p>';
 document.getElementById('saveSimBtn').classList.add('hidden');
+document.getElementById('copySimBtn').classList.add('hidden');
 document.getElementById('publishFromChronoBtn').classList.add('hidden');
 }
 
@@ -1009,6 +1121,7 @@ document.getElementById('publishFromChronoBtn').classList.add('hidden');
 let restInterval = null, restRemaining = 0;
 function startRestTimer(sec) {
 stopRestTimer();
+requestWakeLock();
 restRemaining = sec;
 updateRestDisplay();
 restInterval = setInterval(() => {
@@ -1017,12 +1130,14 @@ updateRestDisplay();
 if (restRemaining <= 0) {
 stopRestTimer();
 document.getElementById('restTimerDisplay').textContent = 'GO !';
+playBeep();
 }
 }, 1000);
 }
 function stopRestTimer() {
 if (restInterval) clearInterval(restInterval);
 restInterval = null;
+if (!chronoTimer) releaseWakeLock();
 }
 function updateRestDisplay() {
 const m = Math.floor(Math.max(0, restRemaining) / 60);
@@ -1097,6 +1212,27 @@ renderChallenges();
 recalc();
 }
 
+// ---------- PROFIL MEMBRE ----------
+function openMemberModal(name, rank, isMe) {
+document.getElementById('memberModalName').textContent = name || 'Athlète';
+document.getElementById('memberModalRank').textContent = rank || 'ROOKIE';
+document.getElementById('memberModalAvatar').textContent = (name || 'A').charAt(0).toUpperCase();
+if (isMe) {
+const gym = document.getElementById('profileGym').value || '';
+const city = document.getElementById('profileCity').value || '';
+const sports = userSportsList.length ? ` • ${userSportsList.join(', ')}` : '';
+document.getElementById('memberModalMeta').textContent = `${gym}${city ? ' • ' + city : ''}${sports}`;
+} else {
+document.getElementById('memberModalMeta').textContent = 'Membre de la communauté ROXLAB';
+}
+const m = document.getElementById('memberModal');
+m.classList.remove('hidden'); m.classList.add('flex');
+}
+function closeMemberModal() {
+const m = document.getElementById('memberModal');
+m.classList.add('hidden'); m.classList.remove('flex');
+}
+
 // ---------- CHAT & COMMUNAUTÉ ----------
 function renderRooms() {
 document.getElementById('roomTabs').innerHTML = rooms.map(r => `
@@ -1104,14 +1240,22 @@ document.getElementById('roomTabs').innerHTML = rooms.map(r => `
 ${r}
 </button>
 `).join('');
+const filterWrap = document.getElementById('doublesFilterWrap');
+if (filterWrap) filterWrap.classList.toggle('hidden', activeRoom !== 'Doubles / Partenaires');
 }
 function setRoom(r) { activeRoom = r; renderRooms(); renderFeed(); }
 function avatarHtml(name, isMe = false) {
 if (isMe && userAvatarData) return `<img src="${userAvatarData}" class="w-8 h-8 rounded-full object-cover border border-yellow-400" />`;
-return `<div class="w-8 h-8 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-xs font-bold text-yellow-400">${(name || 'A').charAt(0).toUpperCase()}</div>`;
+return `<div class="w-8 h-8 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-xs font-bold text-yellow-400">${escapeHtml((name || 'A').charAt(0).toUpperCase())}</div>`;
 }
 function renderFeed() {
-const items = feedItems.filter(it => it.room === activeRoom || (activeRoom === 'Général' && it.type === 'workout'));
+let items = feedItems.filter(it => it.room === activeRoom || (activeRoom === 'Général' && it.type === 'workout'));
+if (activeRoom === 'Doubles / Partenaires') {
+const q = (document.getElementById('doublesFilterInput')?.value || '').trim().toLowerCase();
+if (q) {
+items = items.filter(it => `${it.author_name || ''} ${it.text || ''} ${it.caption || ''}`.toLowerCase().includes(q));
+}
+}
 const el = document.getElementById('chatFeed');
 if (!items.length) {
 el.innerHTML = `<div class="glass rounded-2xl p-6 text-center text-xs text-zinc-400">Aucun message ici pour l'instant. Lance la discussion !</div>`;
@@ -1123,53 +1267,56 @@ const reacts = ['🔥', '💪', '👏'].map(em => {
 const active = !!myLocalReactions[`${it.id}_${em}`];
 return `<button onclick="toggleReaction(${it.id}, '${em}')" class="text-[11px] px-2 py-0.5 rounded-full border transition ${active ? 'bg-yellow-400/20 border-yellow-400 text-yellow-400' : 'bg-zinc-900 border-zinc-800 text-zinc-400'}">${em} ${rx[em] || 0}</button>`;
 }).join('');
-const deleteBtn = it.isMe
-? `<button onclick="deletePost(${it.id})" title="Supprimer" class="text-[11px] text-zinc-500 hover:text-red-400 px-1.5 py-0.5 rounded transition ml-1">🗑️</button>`
+const editBtn = it.isMe && it.type === 'msg'
+? `<button onclick="editPost(${it.id})" title="Modifier" class="text-[11px] text-zinc-500 hover:text-yellow-400 px-1 py-0.5 rounded transition">✏️</button>`
 : '';
+const deleteBtn = it.isMe
+? `<button onclick="deletePost(${it.id})" title="Supprimer" class="text-[11px] text-zinc-500 hover:text-red-400 px-1 py-0.5 rounded transition">🗑️</button>`
+: '';
+const safeName = escapeHtml(it.author_name);
+const safeRank = escapeHtml(it.author_rank);
 if (it.type === 'workout') {
 return `
 <div class="glass rounded-2xl p-3.5 border border-yellow-400/35 space-y-2">
 <div class="flex items-center justify-between">
-<div class="flex items-center gap-2">
+<button type="button" onclick="openMemberModal('${safeName.replace(/'/g, "\\'")}', '${safeRank}', ${!!it.isMe})" class="flex items-center gap-2 text-left">
 ${avatarHtml(it.author_name, it.isMe)}
 <div>
 <div class="flex items-center gap-1.5">
-<span class="text-xs font-bold text-white">${it.author_name}</span>
-<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-yellow-400/15 text-yellow-400">${it.author_rank}</span>
+<span class="text-xs font-bold text-white hover:underline">${safeName}</span>
+<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-yellow-400/15 text-yellow-400">${safeRank}</span>
 </div>
 <div class="text-[10px] text-zinc-500">${it.created_at ? timeAgo(it.created_at) : ''}</div>
 </div>
-</div>
+</button>
 <div class="flex items-center gap-1">
-<span class="text-[10px] font-bold uppercase tracking-wide bg-yellow-400 text-zinc-950 px-2 py-0.5 rounded-full">${it.session_type || 'Séance'}</span>
+<span class="text-[10px] font-bold uppercase tracking-wide bg-yellow-400 text-zinc-950 px-2 py-0.5 rounded-full">${escapeHtml(it.session_type || 'Séance')}</span>
 ${deleteBtn}
 </div>
 </div>
 <div class="grid grid-cols-3 gap-1.5 text-center text-xs">
-<div class="bg-zinc-900/90 rounded-lg py-1.5"><div class="text-[9px] text-zinc-400">CHRONO</div><div class="font-display font-bold text-base text-yellow-400">${it.duration || '—'}</div></div>
-<div class="bg-zinc-900/90 rounded-lg py-1.5"><div class="text-[9px] text-zinc-400">RPE</div><div class="font-display font-bold text-base text-white">${it.rpe || '—'}/10</div></div>
+<div class="bg-zinc-900/90 rounded-lg py-1.5"><div class="text-[9px] text-zinc-400">CHRONO</div><div class="font-display font-bold text-base text-yellow-400">${escapeHtml(it.duration || '—')}</div></div>
+<div class="bg-zinc-900/90 rounded-lg py-1.5"><div class="text-[9px] text-zinc-400">RPE</div><div class="font-display font-bold text-base text-white">${escapeHtml(it.rpe || '—')}/10</div></div>
 <div class="bg-zinc-900/90 rounded-lg py-1.5"><div class="text-[9px] text-zinc-400">FORMAT</div><div class="font-semibold text-[11px] text-zinc-200 truncate px-1">Hyrox</div></div>
 </div>
-<div class="text-xs font-semibold text-zinc-200">${it.summary || ''}</div>
+<div class="text-xs font-semibold text-zinc-200">${escapeHtml(it.summary || '')}</div>
 ${it.photo_url ? `<img src="${it.photo_url}" class="w-full max-h-52 object-cover rounded-xl border border-white/10" />` : ''}
-${it.caption ? `<p class="text-xs text-zinc-400">${it.caption}</p>` : ''}
+${it.caption ? `<p class="text-xs text-zinc-400">${escapeHtml(it.caption)}</p>` : ''}
 <div class="flex gap-1.5 pt-1">${reacts}</div>
 </div>`;
 }
 return `
 <div class="glass rounded-2xl p-3 space-y-2">
 <div class="flex items-center gap-2">
+<button type="button" onclick="openMemberModal('${safeName.replace(/'/g, "\\'")}', '${safeRank}', ${!!it.isMe})" class="flex items-center gap-2 text-left">
 ${avatarHtml(it.author_name, it.isMe)}
-<div class="flex-1 min-w-0">
-<div class="flex items-center gap-1.5">
-<span class="text-xs font-bold text-white">${it.author_name}</span>
-<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-yellow-400">${it.author_rank}</span>
+<span class="text-xs font-bold text-white hover:underline">${safeName}</span>
+<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-yellow-400">${safeRank}</span>
+</button>
 <span class="text-[10px] text-zinc-500 ml-auto">${it.created_at ? timeAgo(it.created_at) : ''}</span>
-${deleteBtn}
+${editBtn}${deleteBtn}
 </div>
-</div>
-</div>
-<p class="text-xs text-zinc-200 leading-relaxed">${it.text || ''}</p>
+<p class="text-xs text-zinc-200 leading-relaxed">${escapeHtml(it.text || '')}</p>
 <div class="flex gap-1.5">${reacts}</div>
 </div>`;
 }).join('');
@@ -1180,14 +1327,27 @@ const it = feedItems.find(x => x.id === id);
 if (!it) return;
 const key = `${id}_${em}`;
 const wasActive = !!myLocalReactions[key];
+const delta = wasActive ? -1 : 1;
 myLocalReactions[key] = !wasActive;
 safeStorageSet(STORAGE_KEYS.REACTIONS, myLocalReactions);
 const rx = { ...(it.reactions || { '🔥': 0, '💪': 0, '👏': 0 }) };
-rx[em] = Math.max(0, (rx[em] || 0) + (wasActive ? -1 : 1));
+rx[em] = Math.max(0, (rx[em] || 0) + delta);
 it.reactions = rx;
 renderFeed();
-if (typeof window.roxlabUpdatePostReaction === 'function') {
-await window.roxlabUpdatePostReaction(id, rx);
+if (typeof window.roxlabToggleReaction === 'function') {
+await window.roxlabToggleReaction(id, em, delta);
+}
+}
+
+async function editPost(id) {
+const it = feedItems.find(x => x.id === id);
+if (!it) return;
+const updated = prompt('Modifier ton message :', it.text || '');
+if (updated === null) return;
+const trimmed = updated.trim();
+if (!trimmed) return;
+if (typeof window.roxlabEditPost === 'function') {
+await window.roxlabEditPost(id, trimmed);
 }
 }
 
@@ -1369,7 +1529,7 @@ const { data, error } = await sb
 .order("created_at", { ascending: false })
 .limit(60);
 if (error) {
-if (chatSyncEl) chatSyncEl.textContent = "Table roxlab_posts pas encore créée (exécute le SQL).";
+if (chatSyncEl) chatSyncEl.textContent = "Erreur lecture roxlab_posts : " + error.message;
 return;
 }
 feedItems = (data || []).map(p => ({ ...p, isMe: p.user_id === currentUserId }));
@@ -1392,19 +1552,29 @@ if (!user) return;
 const { error } = await sb.from("roxlab_posts").insert({ ...post, user_id: user.id });
 if (error) {
 console.error("Post error:", error);
-if (chatSyncEl) chatSyncEl.textContent = "Erreur envoi : vérifie le SQL roxlab_posts.";
+if (chatSyncEl) chatSyncEl.textContent = "Erreur envoi : " + error.message;
 }
 };
 
-window.roxlabUpdatePostReaction = async (id, reactions) => {
-await sb.from("roxlab_posts").update({ reactions }).eq("id", id);
+window.roxlabToggleReaction = async (id, emoji, delta) => {
+const { error } = await sb.rpc("toggle_roxlab_reaction", { post_id: id, emoji, delta });
+if (error) console.error("Reaction error:", error);
+};
+
+window.roxlabEditPost = async (id, text) => {
+const { error } = await sb.from("roxlab_posts").update({ text }).eq("id", id);
+if (error) {
+console.error("Edit error:", error);
+if (chatSyncEl) chatSyncEl.textContent = "Erreur modification : " + error.message;
+return;
+}
+const it = feedItems.find(x => x.id === id);
+if (it) it.text = text;
+renderFeed();
 };
 
 window.roxlabDeletePost = async (id) => {
-const { error } = await sb
-.from("roxlab_posts")
-.delete()
-.eq("id", id);
+const { error } = await sb.from("roxlab_posts").delete().eq("id", id);
 if (error) {
 console.error("Delete error:", error);
 if (chatSyncEl) chatSyncEl.textContent = "Erreur suppression : " + error.message;
