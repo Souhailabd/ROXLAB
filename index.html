@@ -193,7 +193,10 @@ stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="70" class="tran
 <div id="chronoCard" class="glass rounded-2xl p-5 text-center transition-all">
 <div class="text-xs uppercase tracking-widest text-zinc-400 font-semibold" id="chronoPhaseLabel">Prêt pour la simulation</div>
 <div id="chronoDisplay" class="font-display font-black text-6xl tracking-tight text-white my-2 tabular-nums">00:00.0</div>
-<div id="chronoNextStep" class="text-xs text-yellow-400 font-medium mb-1">Étape 1/17 : Run 1 (1 km)</div>
+<div id="chronoNextStep" class="text-xs text-yellow-400 font-medium mb-1.5">Étape 1/17 : Run 1 (1 km)</div>
+<div id="chronoStepDetail" class="text-xs text-zinc-200 bg-zinc-900/80 border border-zinc-800 rounded-xl px-3 py-2 mb-3 text-left leading-relaxed">
+Consigne : 1 km course — garde une allure régulière, évite le sprint sur la fin.
+</div>
 <div id="chronoCompareBadge" class="text-[11px] min-h-[16px] mb-3 font-semibold text-zinc-400"></div>
 <div class="grid grid-cols-2 gap-2.5">
 <button id="chronoStartBtn" onclick="toggleChrono()" class="bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-display font-extrabold text-lg tracking-wide py-2.5 rounded-xl transition">
@@ -204,6 +207,8 @@ SPLIT / VALIDER
 </button>
 </div>
 <div class="mt-3 flex flex-wrap items-center justify-center gap-3">
+<button type="button" onclick="openFullscreenChrono()" class="text-xs text-yellow-400 hover:text-yellow-300 font-bold">⛶ Plein écran</button>
+<button type="button" onclick="undoLastSplit()" class="text-xs text-zinc-300 hover:text-white font-semibold">↩ Undo</button>
 <button onclick="resetChrono()" class="text-xs text-zinc-400 hover:text-white underline">Réinitialiser</button>
 <button id="saveSimBtn" onclick="saveCurrentSimulation()" class="hidden text-xs text-emerald-400 hover:text-emerald-300 font-semibold">
 Sauvegarder ce chrono
@@ -216,6 +221,16 @@ Publier
 </button>
 </div>
 </div>
+
+<!-- PROGRAMME DU PARCOURS (BLOCS RESTANTS) -->
+<div class="glass rounded-2xl p-4 space-y-2">
+<div class="flex items-center justify-between">
+<h3 class="font-display font-bold text-lg tracking-wide text-yellow-400">PROGRAMME DU PARCOURS</h3>
+<span id="chronoRemainingCount" class="text-[11px] text-zinc-400">16 restants</span>
+</div>
+<div id="chronoQueueList" class="space-y-1 text-xs max-h-52 overflow-y-auto no-scrollbar"></div>
+</div>
+
 <div class="glass rounded-2xl p-4">
 <h3 class="font-display font-bold text-lg tracking-wide mb-2">SPLITS ENREGISTRÉS</h3>
 <div id="splitsList" class="space-y-1.5 text-xs text-zinc-400">
@@ -638,6 +653,50 @@ Se déconnecter
 </div>
 </div>
 
+<!-- CHRONO PLEIN ÉCRAN (MODE SALLE) -->
+<div id="chronoFullscreen" class="hidden fixed inset-0 z-[9998] bg-[#09090B] flex flex-col justify-between p-5 select-none">
+<div class="flex items-center justify-between gap-2">
+<span id="fsStepCounter" class="text-xs font-bold uppercase tracking-widest text-yellow-400">Étape 1 / 17</span>
+<div class="flex items-center gap-2">
+<button type="button" onclick="toggleVoiceCoach()" id="fsVoiceBtn" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px] font-bold text-zinc-200">
+🔊 Voix : ON
+</button>
+<button type="button" onclick="closeFullscreenChrono()" class="px-3 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-xs font-bold text-zinc-300">
+Réduire
+</button>
+</div>
+</div>
+
+<div class="text-center space-y-3 my-auto">
+<div id="fsCurrentTitle" class="font-display font-black text-3xl text-white uppercase tracking-wide leading-tight">
+Run 1 (1 km)
+</div>
+<div id="fsCurrentDetail" class="text-sm text-zinc-300 bg-zinc-900/90 border border-zinc-800 rounded-2xl px-4 py-3 max-w-sm mx-auto leading-relaxed">
+1 km course — garde une allure régulière, évite le sprint sur la fin.
+</div>
+<div id="fsTimerDisplay" class="font-display font-black text-7xl text-yellow-400 tabular-nums tracking-tight pt-2">
+00:00.0
+</div>
+<div id="fsNextPreview" class="text-xs text-zinc-400">
+Suivant : <span class="text-zinc-200 font-semibold">SkiErg (1000 m)</span>
+</div>
+</div>
+
+<div class="space-y-2.5">
+<button type="button" onclick="recordSplit()" class="w-full py-6 rounded-3xl bg-yellow-400 active:scale-[0.98] text-zinc-950 font-display font-black text-3xl tracking-wider shadow-xl transition">
+SPLIT / SUIVANT
+</button>
+<div class="grid grid-cols-2 gap-2.5">
+<button type="button" onclick="toggleChrono()" id="fsStartPauseBtn" class="py-3 rounded-2xl bg-zinc-800 border border-zinc-700 text-white font-display font-bold text-lg">
+DÉMARRER
+</button>
+<button type="button" onclick="undoLastSplit()" class="py-3 rounded-2xl bg-zinc-900 border border-zinc-700 text-zinc-300 font-display font-bold text-lg">
+↩ UNDO
+</button>
+</div>
+</div>
+</div>
+
 <script>
 // ---------- STATE ----------
 let roxlabCloudReady = false;
@@ -651,6 +710,7 @@ let repCounter = 0;
 let wakeLock = null;
 let chronoMode = 'official';
 let activeSequence = [];
+let voiceCoachEnabled = true;
 
 const chronoStationsMeta = [
 { id: 'ski', label: 'SkiErg', official: 'SkiErg (1000 m)', alt: 'Burpees / SkiErg (adapté)' },
@@ -688,7 +748,7 @@ setAuthMode('signup');
 return false;
 }
 
-// ---------- WAKE LOCK & BIP ----------
+// ---------- WAKE LOCK, BIP & VOIX ----------
 async function requestWakeLock() {
 try {
 if ('wakeLock' in navigator && !wakeLock) {
@@ -713,6 +773,21 @@ osc.start();
 setTimeout(() => { osc.stop(); ctx.close(); }, 350);
 } catch (e) {}
 if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+}
+function toggleVoiceCoach() {
+voiceCoachEnabled = !voiceCoachEnabled;
+const btn = document.getElementById('fsVoiceBtn');
+if (btn) btn.textContent = voiceCoachEnabled ? '🔊 Voix : ON' : '🔇 Voix : OFF';
+}
+function speakStep(text) {
+if (!voiceCoachEnabled || !('speechSynthesis' in window)) return;
+try {
+window.speechSynthesis.cancel();
+const u = new SpeechSynthesisUtterance(text);
+u.lang = 'fr-FR';
+u.rate = 1.05;
+window.speechSynthesis.speak(u);
+} catch (e) {}
 }
 
 // ---------- COMPTEUR REPS / TOURS ----------
@@ -1099,8 +1174,101 @@ ${g.gap > 0 ? '+' + fmtTime(g.gap) + ' à gagner' : 'Dans la cible'}
 renderWorkoutPlan();
 }
 
-// ---------- CHRONO, PARCOURS ADAPTÉ, HISTORIQUE & GRAPHIQUE ----------
+// ---------- CHRONO, CONSIGNES, PLEIN ÉCRAN & HISTORIQUE ----------
 let chronoTimer = null, chronoStart = 0, chronoElapsed = 0, splitIndex = 0, splits = [];
+
+function getStepInstructions(label) {
+const s = String(label || '').toLowerCase();
+if (s.includes('run')) return '1 km course — garde une allure régulière, évite le sprint sur la fin.';
+if (s.includes('skierg')) return '1000 m — buste engagé, cadence régulière (36–40 coups/min).';
+if (s.includes('sled push')) return '50 m — bras tendus, buste bas, petits pas continus (152 kg Open H / 202 kg Pro H).';
+if (s.includes('sled pull')) return '50 m — corde tendue, dos gainé (103 kg Open H / 153 kg Pro H).';
+if (s.includes('burpee') || s.includes('bbj')) return '80 m — rythme contrôlé sans exploser le cardio.';
+if (s.includes('rowing')) return '1000 m — poussée jambes forte, retour fluide.';
+if (s.includes('farmers')) return '200 m — épaules basses, sans poser si possible (2×24 kg Open H).';
+if (s.includes('lunges')) return '100 m — genou effleure le sol, respiration calée (20 kg Open H).';
+if (s.includes('wall balls')) return '100 reps — découpe en séries courtes (ex. 4×25).';
+if (s.includes('échauffement')) return '8 min — footing léger, mobilité hanches/épaules.';
+if (s.includes('tour') || s.includes('endurance')) return 'Enchaîne les exercices du bloc puis appuie sur SPLIT.';
+if (s.includes('finisher')) return 'Dernier effort ciblé sur ton point faible.';
+if (s.includes('finish')) return 'Bravo ! Séance terminée, pense à sauvegarder ton chrono.';
+return 'Valide l’étape en cours avec SPLIT / VALIDER.';
+}
+
+function renderChronoQueue() {
+const list = document.getElementById('chronoQueueList');
+const countEl = document.getElementById('chronoRemainingCount');
+const detailEl = document.getElementById('chronoStepDetail');
+if (!list || !activeSequence.length) return;
+const remaining = Math.max(0, activeSequence.length - splitIndex - 1);
+if (countEl) countEl.textContent = `${remaining} restants`;
+list.innerHTML = activeSequence.map((step, idx) => {
+const done = idx < splitIndex;
+const current = idx === splitIndex;
+const cls = current
+? 'bg-yellow-400/15 border-yellow-400/50 text-yellow-300 font-bold'
+: done
+? 'bg-zinc-900/40 border-zinc-800/60 text-zinc-500 line-through'
+: 'bg-zinc-900/75 border-zinc-800 text-zinc-300';
+return `<div class="flex items-center justify-between border rounded-lg px-2.5 py-1.5 ${cls}">
+<span class="truncate">${idx + 1}. ${escapeHtml(step)}</span>
+<span class="text-[10px] shrink-0 ml-2">${current ? 'EN COURS' : done ? 'OK' : ''}</span>
+</div>`;
+}).join('');
+if (detailEl) detailEl.textContent = `Consigne : ${getStepInstructions(activeSequence[splitIndex])}`;
+}
+
+function syncFullscreenUI() {
+const total = activeSequence.length || 17;
+const current = activeSequence[splitIndex] || 'FINISH';
+const next = activeSequence[splitIndex + 1] || 'Fin';
+const cEl = document.getElementById('fsStepCounter');
+const tEl = document.getElementById('fsCurrentTitle');
+const dEl = document.getElementById('fsCurrentDetail');
+const nEl = document.getElementById('fsNextPreview');
+const timeEl = document.getElementById('fsTimerDisplay');
+const spBtn = document.getElementById('fsStartPauseBtn');
+if (cEl) cEl.textContent = `Étape ${Math.min(splitIndex + 1, total)} / ${total}`;
+if (tEl) tEl.textContent = current;
+if (dEl) dEl.textContent = getStepInstructions(current);
+if (nEl) nEl.innerHTML = `Suivant : <span class="text-zinc-200 font-semibold">${escapeHtml(next)}</span>`;
+if (timeEl) timeEl.textContent = formatChronoMs(chronoElapsed);
+if (spBtn) spBtn.textContent = chronoTimer ? 'PAUSE' : (chronoElapsed > 0 ? 'REPRENDRE' : 'DÉMARRER');
+}
+
+function openFullscreenChrono() {
+if (!activeSequence.length) buildActiveSequence();
+syncFullscreenUI();
+document.getElementById('chronoFullscreen').classList.remove('hidden');
+requestWakeLock();
+}
+
+function closeFullscreenChrono() {
+document.getElementById('chronoFullscreen').classList.add('hidden');
+}
+
+function renderSplitsList() {
+const el = document.getElementById('splitsList');
+if (!el) return;
+el.innerHTML = splits.length
+? splits.slice().reverse().map(sp => `
+<div class="flex justify-between items-center bg-zinc-900/70 px-3 py-1.5 rounded-lg">
+<span class="text-zinc-200 font-medium">${escapeHtml(sp.step)}</span>
+<span class="tabular-nums text-yellow-400 font-semibold">${formatChronoMs(sp.lapMs)}</span>
+</div>`).join('')
+: '<p class="italic">Appuie sur Démarrer puis sur Split à chaque transition.</p>';
+}
+
+function undoLastSplit() {
+if (!splits.length) return;
+splits.pop();
+splitIndex = Math.max(0, splitIndex - 1);
+const totalSteps = activeSequence.length || 17;
+document.getElementById('chronoNextStep').textContent = `Étape ${Math.min(splitIndex + 1, totalSteps)}/${totalSteps} : ${activeSequence[splitIndex]}`;
+renderSplitsList();
+renderChronoQueue();
+syncFullscreenUI();
+}
 
 function buildWorkoutSequence() {
 const has = id => equipItems.find(e => e.id === id)?.checked;
@@ -1136,7 +1304,9 @@ document.getElementById('chronoPhaseLabel').textContent = 'Séance du jour prêt
 document.getElementById('chronoModeSummary').textContent = `Séance du jour (${activeSequence.length} étapes)`;
 document.getElementById('chronoNextStep').textContent = `Étape 1/${activeSequence.length} : ${activeSequence[0]}`;
 document.getElementById('chronoCompareBadge').textContent = '';
-document.getElementById('splitsList').innerHTML = '<p class="italic">Appuie sur Démarrer puis sur Split à chaque bloc terminé.</p>';
+renderSplitsList();
+renderChronoQueue();
+syncFullscreenUI();
 document.getElementById('saveSimBtn').classList.add('hidden');
 document.getElementById('copySimBtn').classList.add('hidden');
 document.getElementById('publishFromChronoBtn').classList.add('hidden');
@@ -1146,6 +1316,8 @@ switchTab('chrono');
 function buildActiveSequence() {
 if (chronoMode === 'workout' && activeSequence.length > 0) {
 renderChronoStationGrid();
+renderChronoQueue();
+syncFullscreenUI();
 return;
 }
 const has = id => equipItems.find(e => e.id === id)?.checked;
@@ -1183,6 +1355,8 @@ const nextEl = document.getElementById('chronoNextStep');
 if (nextEl) nextEl.textContent = `Étape 1/${activeSequence.length} : ${activeSequence[0]}`;
 }
 renderChronoStationGrid();
+renderChronoQueue();
+syncFullscreenUI();
 }
 
 function setChronoMode(mode) {
@@ -1230,13 +1404,17 @@ chronoTimer = null;
 btn.textContent = 'REPRENDRE';
 card.classList.remove('pulse-neon');
 releaseWakeLock();
+syncFullscreenUI();
 } else {
 if (!activeSequence.length) buildActiveSequence();
 requestWakeLock();
 chronoStart = Date.now() - chronoElapsed;
 chronoTimer = setInterval(() => {
 chronoElapsed = Date.now() - chronoStart;
-document.getElementById('chronoDisplay').textContent = formatChronoMs(chronoElapsed);
+const formatted = formatChronoMs(chronoElapsed);
+document.getElementById('chronoDisplay').textContent = formatted;
+const fsTime = document.getElementById('fsTimerDisplay');
+if (fsTime) fsTime.textContent = formatted;
 }, 100);
 btn.textContent = 'PAUSE';
 card.classList.add('pulse-neon');
@@ -1246,6 +1424,7 @@ chronoMode === 'workout' ? 'Séance du jour en cours'
 document.getElementById('saveSimBtn').classList.remove('hidden');
 document.getElementById('copySimBtn').classList.remove('hidden');
 document.getElementById('publishFromChronoBtn').classList.remove('hidden');
+syncFullscreenUI();
 }
 }
 function recordSplit() {
@@ -1270,13 +1449,13 @@ cmpEl.className = 'text-[11px] min-h-[16px] mb-3 font-semibold text-red-400';
 }
 
 splitIndex = Math.min(splitIndex + 1, totalSteps - 1);
-document.getElementById('chronoNextStep').textContent = `Étape ${Math.min(splitIndex + 1, totalSteps)}/${totalSteps} : ${activeSequence[splitIndex]}`;
-document.getElementById('splitsList').innerHTML = splits.slice().reverse().map(sp => `
-<div class="flex justify-between items-center bg-zinc-900/70 px-3 py-1.5 rounded-lg">
-<span class="text-zinc-200 font-medium">${sp.step}</span>
-<span class="tabular-nums text-yellow-400 font-semibold">${formatChronoMs(sp.lapMs)}</span>
-</div>
-`).join('');
+const nextStepLabel = activeSequence[splitIndex];
+document.getElementById('chronoNextStep').textContent = `Étape ${Math.min(splitIndex + 1, totalSteps)}/${totalSteps} : ${nextStepLabel}`;
+renderSplitsList();
+renderChronoQueue();
+syncFullscreenUI();
+playBeep();
+speakStep(nextStepLabel === 'FINISH' ? 'Séance terminée' : nextStepLabel);
 }
 function copyCurrentSummary() {
 const modeLabel = chronoMode === 'workout' ? 'Séance du jour' : (chronoMode === 'adapted' ? 'Salle' : 'Officiel');
@@ -1378,7 +1557,7 @@ document.getElementById('chronoStartBtn').textContent = 'DÉMARRER';
 document.getElementById('chronoCard').classList.remove('pulse-neon');
 document.getElementById('chronoPhaseLabel').textContent = 'Prêt pour la simulation';
 document.getElementById('chronoCompareBadge').textContent = '';
-document.getElementById('splitsList').innerHTML = '<p class="italic">Appuie sur Démarrer puis sur Split à chaque transition.</p>';
+renderSplitsList();
 document.getElementById('saveSimBtn').classList.add('hidden');
 document.getElementById('copySimBtn').classList.add('hidden');
 document.getElementById('publishFromChronoBtn').classList.add('hidden');
