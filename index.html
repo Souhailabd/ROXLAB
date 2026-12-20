@@ -204,7 +204,6 @@ Publier cette séance
 
 <!-- TAB 3: SÉANCE -->
 <section id="tab-seance" class="tab-panel space-y-4">
-<!-- TIMER DE REPOS RAPIDE -->
 <div class="glass rounded-2xl p-3.5 flex items-center justify-between gap-2">
 <div>
 <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Timer de repos</div>
@@ -928,7 +927,6 @@ const prev = splits.length ? splits[splits.length - 1].totalMs : 0;
 const lapMs = chronoElapsed - prev;
 splits.push({ step, lapMs, totalMs: chronoElapsed });
 
-// Comparaison avec la dernière simulation sauvegardée
 const cmpEl = document.getElementById('chronoCompareBadge');
 if (simHistory.length > 0 && simHistory[0].splits && simHistory[0].splits[splits.length - 1]) {
 const prevTotal = simHistory[0].splits[splits.length - 1].totalMs;
@@ -1125,6 +1123,9 @@ const reacts = ['🔥', '💪', '👏'].map(em => {
 const active = !!myLocalReactions[`${it.id}_${em}`];
 return `<button onclick="toggleReaction(${it.id}, '${em}')" class="text-[11px] px-2 py-0.5 rounded-full border transition ${active ? 'bg-yellow-400/20 border-yellow-400 text-yellow-400' : 'bg-zinc-900 border-zinc-800 text-zinc-400'}">${em} ${rx[em] || 0}</button>`;
 }).join('');
+const deleteBtn = it.isMe
+? `<button onclick="deletePost(${it.id})" title="Supprimer" class="text-[11px] text-zinc-500 hover:text-red-400 px-1.5 py-0.5 rounded transition ml-1">🗑️</button>`
+: '';
 if (it.type === 'workout') {
 return `
 <div class="glass rounded-2xl p-3.5 border border-yellow-400/35 space-y-2">
@@ -1139,7 +1140,10 @@ ${avatarHtml(it.author_name, it.isMe)}
 <div class="text-[10px] text-zinc-500">${it.created_at ? timeAgo(it.created_at) : ''}</div>
 </div>
 </div>
+<div class="flex items-center gap-1">
 <span class="text-[10px] font-bold uppercase tracking-wide bg-yellow-400 text-zinc-950 px-2 py-0.5 rounded-full">${it.session_type || 'Séance'}</span>
+${deleteBtn}
+</div>
 </div>
 <div class="grid grid-cols-3 gap-1.5 text-center text-xs">
 <div class="bg-zinc-900/90 rounded-lg py-1.5"><div class="text-[9px] text-zinc-400">CHRONO</div><div class="font-display font-bold text-base text-yellow-400">${it.duration || '—'}</div></div>
@@ -1161,6 +1165,7 @@ ${avatarHtml(it.author_name, it.isMe)}
 <span class="text-xs font-bold text-white">${it.author_name}</span>
 <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-yellow-400">${it.author_rank}</span>
 <span class="text-[10px] text-zinc-500 ml-auto">${it.created_at ? timeAgo(it.created_at) : ''}</span>
+${deleteBtn}
 </div>
 </div>
 </div>
@@ -1183,6 +1188,13 @@ it.reactions = rx;
 renderFeed();
 if (typeof window.roxlabUpdatePostReaction === 'function') {
 await window.roxlabUpdatePostReaction(id, rx);
+}
+}
+
+async function deletePost(id) {
+if (!confirm('Supprimer ce message ?')) return;
+if (typeof window.roxlabDeletePost === 'function') {
+await window.roxlabDeletePost(id);
 }
 }
 
@@ -1388,6 +1400,20 @@ window.roxlabUpdatePostReaction = async (id, reactions) => {
 await sb.from("roxlab_posts").update({ reactions }).eq("id", id);
 };
 
+window.roxlabDeletePost = async (id) => {
+const { error } = await sb
+.from("roxlab_posts")
+.delete()
+.eq("id", id);
+if (error) {
+console.error("Delete error:", error);
+if (chatSyncEl) chatSyncEl.textContent = "Erreur suppression : " + error.message;
+return;
+}
+feedItems = feedItems.filter(x => x.id !== id);
+renderFeed();
+};
+
 async function roxlabSignUp(email, password, meta = {}) {
 const { data, error } = await sb.auth.signUp({ email, password, options: { data: meta } });
 if (error) throw error;
@@ -1450,7 +1476,6 @@ renderSliders(); recalc(); renderEquip(); renderChallenges(); renderSimHistory()
 return true;
 }
 
-// Mot de passe oublié
 const forgotBtn = document.getElementById("forgotPwdBtn");
 if (forgotBtn) {
 forgotBtn.onclick = async () => {
